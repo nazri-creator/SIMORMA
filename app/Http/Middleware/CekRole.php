@@ -14,11 +14,13 @@ class CekRole
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if (! $request->session()->has('pengguna')) {
+        $pengguna = $request->user();
+
+        if (! $pengguna) {
             return redirect()->route('login');
         }
 
-        abort_unless($request->session()->get('role') === $role, 403, 'Anda tidak memiliki akses ke halaman ini.');
+        abort_unless($pengguna->peran === $role, 403, 'Anda tidak memiliki akses ke halaman ini.');
 
         return $next($request);
     }

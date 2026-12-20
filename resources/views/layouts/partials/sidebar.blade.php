@@ -10,7 +10,7 @@
             <a href="{{ $t['url'] }}" @if ($t['aktif']) aria-current="page" @endif @class([
                 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                 'bg-hijau text-white' => $t['aktif'],
-                'text-redup hover:bg-mint hover:text-hijau' => ! $t['aktif'],
+                'text-redup hover:bg-mint hover:text-hijau' => !$t['aktif'],
             ])>
                 <x-ui.icon :nama="$t['ikon']" class="size-5" />{{ $t['label'] }}
             </a>
@@ -23,7 +23,7 @@
                 <a href="{{ $t['url'] }}" @if ($t['aktif']) aria-current="page" @endif @class([
                     'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                     'bg-hijau text-white' => $t['aktif'],
-                    'text-redup hover:bg-mint hover:text-hijau' => ! $t['aktif'],
+                    'text-redup hover:bg-mint hover:text-hijau' => !$t['aktif'],
                 ])>
                     <x-ui.icon :nama="$t['ikon']" class="size-5" />{{ $t['label'] }}
                 </a>
@@ -33,15 +33,17 @@
 
     <div class="mt-4 border-t border-garis pt-4">
         <div class="flex items-center gap-3 px-2">
-            <span class="grid size-10 shrink-0 place-items-center rounded-full bg-hijau text-sm font-bold text-white">{{ $inisial }}</span>
+            <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-hijau text-sm font-bold text-white">{{ $inisial }}</span>
             <div class="min-w-0">
-                <p class="truncate text-sm font-semibold">{{ $pengguna['nama'] }}</p>
-                <p class="truncate text-xs text-redup">{{ $pengguna['lembaga'] }}</p>
+                <p class="truncate text-sm font-semibold">{{ $pengguna->nama_pengguna }}</p>
+                <p class="truncate text-xs text-redup">{{ $pengguna->nama_lembaga }}</p>
             </div>
         </div>
         <form method="POST" action="{{ route('logout') }}" class="mt-3">
             @csrf
-            <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-redup transition-colors hover:bg-red-50 hover:text-merah">
+            <button type="submit"
+                class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-redup transition-colors hover:bg-red-50 hover:text-merah">
                 <x-ui.icon nama="logout" class="size-5" />Keluar
             </button>
         </form>

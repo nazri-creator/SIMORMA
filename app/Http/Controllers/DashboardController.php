@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Mock\DashboardOrmawa;
+use App\Services\DashboardAdmin;
+use App\Services\DashboardOrmawa;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
@@ -14,6 +16,10 @@ class DashboardController extends Controller
             return view('placeholder', ['judul' => 'Dashboard '.strtoupper($role)]);
         }
 
-        return view($view, $role === 'ormawa' ? DashboardOrmawa::data() : []);
+        return view($view, match ($role) {
+            'ormawa' => DashboardOrmawa::data(Auth::user()),
+            'admin' => DashboardAdmin::data(),
+            default => [],
+        });
     }
 }

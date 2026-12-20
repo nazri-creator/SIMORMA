@@ -10,6 +10,8 @@
         'terlambat' => 'bg-red-100 text-red-600',
         'belum' => 'bg-amber-100 text-amber-700',
         'draf' => 'bg-slate-100 text-redup',
+        'aktif' => 'bg-green-100 text-green-700',
+        'nonaktif' => 'bg-slate-100 text-redup',
     ];
     $label = ['belum' => 'Belum diunggah'][$status] ?? ucfirst($status);
 @endphp

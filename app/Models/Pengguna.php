@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Pengguna extends Authenticatable
 {
@@ -33,6 +34,35 @@ class Pengguna extends Authenticatable
         return $this->password_hash;
     }
 
+    protected function casts(): array
+    {
+        return ['status_aktif' => 'boolean'];
+    }
+
+    // Laravel kadang menyimpan ulang hash setelah login dan memakai nama kolom dari method ini.
+    // Tanpa ini defaultnya 'password', kolom yang tidak ada di tabelmu.
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
+
+    // Untuk tampilan: $pengguna->inisial dan $pengguna->nama_lembaga
+    protected function inisial(): Attribute
+    {
+        return Attribute::get(fn() => collect(explode(' ', $this->nama_pengguna))
+            ->map(fn($kata) => mb_substr($kata, 0, 1))->take(2)->join(''));
+    }
+
+    protected function namaLembaga(): Attribute
+    {
+        return Attribute::get(fn() => $this->lembaga?->nama_lembaga ?? ucfirst($this->peran));
+    }
+
+    public function punyaPeran(string ...$peran): bool
+    {
+        return in_array($this->peran, $peran, true);
+    }
+
     public function lembaga()
     {
         return $this->belongsTo(Lembaga::class, 'id_lembaga', 'id_lembaga');
@@ -41,7 +71,7 @@ class Pengguna extends Authenticatable
     public function lembagaBinaan()
     {
         return $this->belongsToMany(Lembaga::class, 'pembina_lembaga', 'id_pengguna', 'id_lembaga')
-                    ->withTimestamps();
+            ->withTimestamps();
     }
 
     public function notifikasi()

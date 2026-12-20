@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,13 +9,14 @@
     @include('layouts.partials.fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+
 <body>
     @php
-        $role = session('role');
+        $pengguna = auth()->user();
+        $role = $pengguna->peran;
         $menu = config("menu.$role");
-        $pengguna = session('pengguna');
-        $inisial = collect(explode(' ', $pengguna['nama']))->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->join('');
-        $tautan = fn (array $m) => [
+        $inisial = $pengguna->inisial;
+        $tautan = fn(array $m) => [
             'url' => $m[0] === 'beranda' ? url($role) : url("$role/$m[0]"),
             'aktif' => $m[0] === 'beranda' ? request()->is($role) : request()->is("$role/$m[0]*"),
             'label' => $m[1],
@@ -38,4 +40,5 @@
 
     @stack('scripts')
 </body>
+
 </html>

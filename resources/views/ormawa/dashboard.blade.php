@@ -16,15 +16,25 @@
 
         <div class="col-span-6 grid grid-cols-2 gap-4">
             @foreach ($statistik as $s)
-                <x-ui.stat-card :label="$s['label']" :ikon="$s['ikon']" :nilai="$s['nilai']" :delta="$s['delta']" :naik="$s['naik']" />
+                <x-ui.stat-card :label="$s['label']" :ikon="$s['ikon']" :nilai="$s['nilai']" :delta="$s['delta']"
+                    :naik="$s['naik']" />
             @endforeach
             @foreach ($insight as $i)
                 <x-ui.insight :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']" :warna="$i['warna']" />
             @endforeach
         </div>
 
-        <x-ui.hero-card class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']" :baris="$sorotan['baris']"
-            :besar="$sorotan['besar']" :kecil="$sorotan['kecil']" :persen="$sorotan['persen']" />
+        @if ($sorotan)
+            <x-ui.hero-card class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']"
+                :baris="$sorotan['baris']" :besar="$sorotan['besar']" :kecil="$sorotan['kecil']" :persen="$sorotan['persen']" />
+        @else
+            <x-ui.card class="col-span-6 flex flex-col items-center justify-center text-center">
+                <span class="grid size-12 place-items-center rounded-full bg-mint text-hijau"><x-ui.icon nama="check"
+                        class="size-6" /></span>
+                <h2 class="mt-3 text-base font-semibold">Tidak ada deadline terdekat</h2>
+                <p class="mt-1 text-sm text-redup">Semua folder pengumpulan sudah terkirim.</p>
+            </x-ui.card>
+        @endif
 
         <x-ui.card class="col-span-8">
             <div class="mb-4">
@@ -36,14 +46,19 @@
 
         <x-ui.card class="col-span-4">
             <h2 class="text-base font-semibold">Status Proker</h2>
-            <p class="mb-4 text-sm text-redup">{{ array_sum($status_proker) }} proker periode ini</p>
-            <div class="h-56"><canvas id="grafikStatus" aria-label="Status proker" role="img"></canvas></div>
+            <p class="mb-4 text-sm text-redup">{{ array_sum($status_proker['data']) }} proker periode ini</p>
+            @if ($status_proker['data'])
+                <div class="h-56"><canvas id="grafikStatus" aria-label="Status proker" role="img"></canvas></div>
+            @else
+                <x-ui.empty judul="Belum ada proker" ikon="target" />
+            @endif
         </x-ui.card>
 
         <x-ui.card class="col-span-12">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-base font-semibold">Berkas Terbaru</h2>
-                <a href="{{ url('ormawa/berkas') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
+                <a href="{{ url('ormawa/berkas') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat
+                    semua</a>
             </div>
             <table class="w-full text-left text-sm">
                 <thead class="bg-latar text-redup">
@@ -59,7 +74,8 @@
                         <tr>
                             <td class="px-4 py-3">
                                 <span class="flex items-center gap-3 font-semibold">
-                                    <span class="grid size-9 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon nama="file" class="size-4" /></span>{{ $b['nama'] }}
+                                    <span class="grid size-9 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon
+                                            nama="file" class="size-4" /></span>{{ $b['nama'] }}
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-redup">{{ $b['folder'] }}</td>
@@ -67,7 +83,9 @@
                             <td class="px-4 py-3"><x-ui.badge :status="$b['status']" /></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="px-4 py-10 text-center text-redup">Belum ada berkas diunggah.</td></tr>
+                        <tr>
+                            <td colspan="4" class="px-4 py-10 text-center text-redup">Belum ada berkas diunggah.</td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
@@ -97,13 +115,16 @@
             },
         });
 
-        new Chart(document.getElementById('grafikStatus'), {
-            type: 'doughnut',
-            data: {
-                labels: @json(array_keys($status_proker)),
-                datasets: [{ data: @json(array_values($status_proker)), backgroundColor: ['#1f5a4f', '#f5b301', '#d5dedb'], borderWidth: 0 }],
-            },
-            options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
-        });
+        const kanvasStatus = document.getElementById('grafikStatus');
+        if (kanvasStatus) {
+            new Chart(kanvasStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: @json($status_proker['label']),
+                    datasets: [{ data: @json($status_proker['data']), backgroundColor: @json($status_proker['warna']), borderWidth: 0 }],
+                },
+                options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
+            });
+        }
     </script>
 @endpush
