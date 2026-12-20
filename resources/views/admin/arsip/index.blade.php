@@ -65,7 +65,7 @@
                                     <span class="grid size-9 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon nama="file" class="size-4" /></span>
                                     <span>
                                         <span class="block font-semibold">{{ $b->nama_file_asli }}</span>
-                                        <span class="block text-xs text-redup">{{ strtoupper($b->jenis_file) }} · {{ \Illuminate\Support\Number::fileSize($b->ukuran_file, 1) }}</span>
+                                        {{ strtoupper($b->jenis_file) }} · {{ \App\Services\PenyimpananBerkas::ukuranTeks($b->ukuran_file) }}
                                     </span>
                                 </span>
                             </td>

@@ -9,7 +9,7 @@ use App\Models\Lembaga;
 use App\Models\LogAktivitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Number;
+use App\Services\PenyimpananBerkas;
 
 class ArsipController extends Controller
 {
@@ -46,7 +46,7 @@ class ArsipController extends Controller
             'ringkasan' => [
                 'aktif' => Laporan::count(),
                 'terhapus' => Laporan::onlyTrashed()->count(),
-                'ukuran' => Number::fileSize((int) Laporan::withTrashed()->sum('ukuran_file'), 1),
+                'ukuran' => PenyimpananBerkas::ukuranTeks((int) Laporan::withTrashed()->sum('ukuran_file')),
             ],
             'daftarFolder' => Folder::orderByDesc('batas_pengumpulan')->pluck('nama_folder', 'id_folder'),
             'daftarLembaga' => Lembaga::orderBy('nama_lembaga')->pluck('nama_lembaga', 'id_lembaga'),
