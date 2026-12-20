@@ -9,9 +9,7 @@ Kode di repo adalah kebenaran. Dokumen ini hanya menjelaskan aturan dan keputusa
 - BEM/DPM membuat folder pengumpulan; BEM memeriksa berkas Ormawa. Berkas BEM/DPM sendiri tanpa pemeriksa (asumsi).
 - Pembina read-only, hanya lembaga binaannya (termasuk DPM). Admin melihat semua berkas sebagai arsip/cadangan.
 - Proker berjalan/selesai wajib bukti dokumentasi; tidak bisa Selesai sebelum bukti wajib diterima.
-
-## Pertanyaan terbuka
-- Tugas peran "kemahasiswaan" belum ditentukan.
+- Kemahasiswaan: tampilan sama seperti Pembina (read-only), tetapi melihat semua Ormawa.
 
 ## Gaya dan konvensi
 - Tailwind dengan token di app.css, komponen <x-ui.*>, flash 'sukses'/'galat', Form Request, Policy, composer lint.

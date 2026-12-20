@@ -64,7 +64,18 @@ return [
             ['relasi', 'Relasi Pembina', 'link'],
             ['laporan', 'Laporan', 'chart'],
             ['log', 'Log Aktivitas', 'clock'],
-            ['pengaturan', 'Pengaturan', 'sliders'],
+        ],
+    ],
+
+    'kemahasiswaan' => [
+        'utama' => [
+            ['beranda', 'Beranda', 'house'],
+            ['ormawa', 'Ormawa', 'buildings'],
+            ['notifikasi', 'Notifikasi', 'bell'],
+            ['profil', 'Profil', 'user'],
+        ],
+        'tambahan' => [
+            ['laporan', 'Laporan', 'chart'],
         ],
     ],
 ];

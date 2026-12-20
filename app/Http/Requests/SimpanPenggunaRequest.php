@@ -6,6 +6,7 @@ use App\Models\Lembaga;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use Illuminate\Validation\Rules\Password;
 
 class SimpanPenggunaRequest extends FormRequest
 {
@@ -23,6 +24,7 @@ class SimpanPenggunaRequest extends FormRequest
             'email' => ['required', 'email', 'max:100', Rule::unique('pengguna', 'email')->ignore($id, 'id_pengguna')],
             'peran' => ['required', Rule::in(['admin', 'ormawa', 'bem', 'dpm', 'pembina', 'kemahasiswaan'])],
             'id_lembaga' => ['nullable', 'integer', Rule::exists('lembaga', 'id_lembaga')->where('status_aktif', true)],
+            'sandi' => ['nullable', Password::min(8)],
         ];
     }
 
@@ -55,6 +57,7 @@ class SimpanPenggunaRequest extends FormRequest
             'peran.required' => 'Pilih peran.',
             'peran.in' => 'Peran tidak valid.',
             'id_lembaga.exists' => 'Lembaga tidak ditemukan atau sudah nonaktif.',
+            'sandi.min' => 'Kata sandi minimal 8 karakter.',
         ];
     }
 }

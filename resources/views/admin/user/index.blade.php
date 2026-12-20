@@ -59,7 +59,7 @@
                             <div class="flex items-center justify-end gap-1">
                                 <a href="{{ route('admin.user.edit', $p) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Edit</a>
 
-                                <form method="POST" action="{{ route('admin.user.reset', $p) }}" onsubmit="return confirm('Reset kata sandi {{ $p->nama_pengguna }}?')">
+                                <form method="POST" action="{{ route('admin.user.reset', $p) }}" onsubmit="return confirm(@js('Reset kata sandi '.$p->nama_pengguna.'?'))"
                                     @csrf
                                     <button type="submit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Reset sandi</button>
                                 </form>
@@ -70,7 +70,7 @@
                                         <button type="submit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">{{ $p->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                     </form>
 
-                                    <form method="POST" action="{{ route('admin.user.destroy', $p) }}" onsubmit="return confirm('Hapus akun {{ $p->nama_pengguna }}?')">
+                                    <form method="POST" action="{{ route('admin.user.destroy', $p) }}" onsubmit="return confirm(@js('Hapus akun '.$p->nama_pengguna.'?'))"
                                         @csrf @method('DELETE')
                                         <button type="submit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-merah hover:bg-red-50">Hapus</button>
                                     </form>

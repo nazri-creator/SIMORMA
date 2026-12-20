@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\LogAktivitas;
 
 class AuthController extends Controller
 {
@@ -40,12 +41,14 @@ class AuthController extends Controller
         }
 
         $request->session()->regenerate();
+        LogAktivitas::catat('login', 'sistem', null, 'Login ke sistem');
 
         return redirect('/'.Auth::user()->peran);
     }
 
     public function keluar(Request $request)
     {
+        LogAktivitas::catat('logout', 'sistem', null, 'Keluar dari sistem');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

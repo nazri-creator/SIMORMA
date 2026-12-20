@@ -9,16 +9,18 @@ use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Arr;
+use App\Models\LogAktivitas;
 
 class UserController extends Controller
 {
     public function index(Request $request)
     {
         $pengguna = Pengguna::with('lembaga')
-            ->when($request->q, fn ($q, $kata) => $q->where(
-                fn ($w) => $w->where('nama_pengguna', 'like', "%{$kata}%")->orWhere('email', 'like', "%{$kata}%")
+            ->when($request->q, fn($q, $kata) => $q->where(
+                fn($w) => $w->where('nama_pengguna', 'like', "%{$kata}%")->orWhere('email', 'like', "%{$kata}%")
             ))
-            ->when($request->peran, fn ($q, $peran) => $q->where('peran', $peran))
+            ->when($request->peran, fn($q, $peran) => $q->where('peran', $peran))
             ->orderBy('nama_pengguna')
             ->paginate(10)
             ->withQueryString();
@@ -33,16 +35,22 @@ class UserController extends Controller
 
     public function store(SimpanPenggunaRequest $request)
     {
-        $sandi = Str::password(12, symbols: false);
+        $sandiAdmin = $request->validated('sandi');
+        $sandi = $sandiAdmin ?: Str::password(12, symbols: false);
 
-        $pengguna = Pengguna::create($this->bersihkan($request->validated()) + [
+        $pengguna = Pengguna::create($this->bersihkan(Arr::except($request->validated(), 'sandi')) + [
             'password_hash' => Hash::make($sandi),
             'status_aktif' => true,
         ]);
 
-        return redirect()->route('admin.user.index')
-            ->with('sukses', "Akun {$pengguna->nama_pengguna} berhasil dibuat.")
-            ->with('sandi_baru', ['email' => $pengguna->email, 'sandi' => $sandi]);
+        $respon = redirect()->route('admin.user.index')
+            ->with('sukses', "Akun {$pengguna->nama_pengguna} berhasil dibuat.");
+        LogAktivitas::catat('buat', 'akun', $pengguna->id_pengguna, "Membuat akun {$pengguna->nama_pengguna}");
+
+        // Sandi hanya ditampilkan kalau dibuat otomatis; kalau admin yang mengetik, admin sudah tahu.
+        return $sandiAdmin
+            ? $respon
+            : $respon->with('sandi_baru', ['email' => $pengguna->email, 'sandi' => $sandi]);
     }
 
     public function edit(Pengguna $pengguna)
@@ -52,7 +60,7 @@ class UserController extends Controller
 
     public function update(SimpanPenggunaRequest $request, Pengguna $pengguna)
     {
-        $data = $this->bersihkan($request->validated());
+        $data = $this->bersihkan(Arr::except($request->validated(), 'sandi'));
 
         // Admin tidak boleh mengubah peran akunnya sendiri.
         if ($pengguna->is($request->user())) {
@@ -60,6 +68,7 @@ class UserController extends Controller
         }
 
         $pengguna->update($data);
+        LogAktivitas::catat('ubah', 'akun', $pengguna->id_pengguna, "Memperbarui akun {$pengguna->nama_pengguna}");
 
         return redirect()->route('admin.user.index')->with('sukses', "Akun {$pengguna->nama_pengguna} berhasil diperbarui.");
     }
@@ -68,6 +77,7 @@ class UserController extends Controller
     {
         $sandi = Str::password(12, symbols: false);
         $pengguna->update(['password_hash' => Hash::make($sandi)]);
+        LogAktivitas::catat('reset', 'akun', $pengguna->id_pengguna, "Mereset kata sandi {$pengguna->nama_pengguna}");
 
         return back()
             ->with('sukses', "Kata sandi {$pengguna->nama_pengguna} direset.")
@@ -79,8 +89,14 @@ class UserController extends Controller
         abort_if($pengguna->is($request->user()), 403, 'Tidak dapat menonaktifkan akun sendiri.');
 
         $pengguna->update(['status_aktif' => ! $pengguna->status_aktif]);
+        LogAktivitas::catat(
+            $pengguna->status_aktif ? 'aktifkan' : 'nonaktifkan',
+            'akun',
+            $pengguna->id_pengguna,
+            ($pengguna->status_aktif ? 'Mengaktifkan' : 'Menonaktifkan') . " akun {$pengguna->nama_pengguna}"
+        );
 
-        return back()->with('sukses', $pengguna->nama_pengguna.($pengguna->status_aktif ? ' diaktifkan.' : ' dinonaktifkan.'));
+        return back()->with('sukses', $pengguna->nama_pengguna . ($pengguna->status_aktif ? ' diaktifkan.' : ' dinonaktifkan.'));
     }
 
     public function destroy(Request $request, Pengguna $pengguna)
@@ -88,6 +104,7 @@ class UserController extends Controller
         abort_if($pengguna->is($request->user()), 403, 'Tidak dapat menghapus akun sendiri.');
 
         $pengguna->delete(); // soft delete
+        LogAktivitas::catat('hapus', 'akun', $pengguna->id_pengguna, "Menghapus akun {$pengguna->nama_pengguna}");
 
         return back()->with('sukses', "Akun {$pengguna->nama_pengguna} dihapus.");
     }
