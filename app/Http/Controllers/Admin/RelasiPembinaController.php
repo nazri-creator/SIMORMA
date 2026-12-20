@@ -7,6 +7,7 @@ use App\Http\Requests\SimpanRelasiPembinaRequest;
 use App\Models\Lembaga;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
+use App\Models\LogAktivitas;
 
 class RelasiPembinaController extends Controller
 {
@@ -40,6 +41,7 @@ class RelasiPembinaController extends Controller
         abort_unless($pengguna->peran === 'pembina', 404);
 
         $pengguna->lembagaBinaan()->sync($request->validated('lembaga', []));
+        LogAktivitas::catat('ubah', 'akun', $pengguna->id_pengguna, "Mengubah lembaga binaan {$pengguna->nama_pengguna}");
 
         return redirect()->route('admin.relasi.index')
             ->with('sukses', "Lembaga binaan {$pengguna->nama_pengguna} diperbarui.");

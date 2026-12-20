@@ -12,6 +12,8 @@
         'draf' => 'bg-slate-100 text-redup',
         'aktif' => 'bg-green-100 text-green-700',
         'nonaktif' => 'bg-slate-100 text-redup',
+        'draft' => 'bg-slate-100 text-redup',
+        'macet' => 'bg-red-100 text-red-600',
     ];
     $label = ['belum' => 'Belum diunggah'][$status] ?? ucfirst($status);
 @endphp

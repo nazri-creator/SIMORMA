@@ -11,8 +11,10 @@
         <div class="mb-4 rounded-kartu border border-kuning/50 bg-amber-50 p-5">
             <p class="text-sm font-semibold">Kata sandi sementara untuk {{ session('sandi_baru.email') }}</p>
             <div class="mt-2 flex items-center gap-3">
-                <code id="sandiBaru" class="rounded-lg bg-white px-3 py-2 text-lg font-bold tracking-wider">{{ session('sandi_baru.sandi') }}</code>
-                <x-ui.tombol jenis="garis" onclick="navigator.clipboard.writeText(document.getElementById('sandiBaru').textContent)">Salin</x-ui.tombol>
+                <code id="sandiBaru"
+                    class="rounded-lg bg-white px-3 py-2 text-lg font-bold tracking-wider">{{ session('sandi_baru.sandi') }}</code>
+                <x-ui.tombol jenis="garis"
+                    onclick="navigator.clipboard.writeText(document.getElementById('sandiBaru').textContent)">Salin</x-ui.tombol>
             </div>
             <p class="mt-2 text-sm text-redup">Sandi ini hanya tampil sekali. Catat dan berikan ke pengguna sekarang.</p>
         </div>
@@ -26,8 +28,7 @@
                     class="w-full rounded-xl border border-garis bg-white px-4 py-3 text-sm outline-none focus:border-hijau">
             </div>
             <div class="w-48">
-                <x-ui.select label="Peran" name="peran" kosong="Semua peran"
-                    :opsi="['admin' => 'Admin', 'ormawa' => 'Ormawa', 'bem' => 'BEM', 'dpm' => 'DPM', 'pembina' => 'Pembina', 'kemahasiswaan' => 'Kemahasiswaan']"
+                <x-ui.select label="Peran" name="peran" kosong="Semua peran" :opsi="['admin' => 'Admin', 'ormawa' => 'Ormawa', 'bem' => 'BEM', 'dpm' => 'DPM', 'pembina' => 'Pembina', 'kemahasiswaan' => 'Kemahasiswaan']"
                     :value="request('peran')" />
             </div>
             <x-ui.tombol type="submit" jenis="garis">Terapkan</x-ui.tombol>
@@ -57,29 +58,34 @@
                         <td class="px-4 py-3"><x-ui.badge :status="$p->status_aktif ? 'aktif' : 'nonaktif'" /></td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-1">
-                                <a href="{{ route('admin.user.edit', $p) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Edit</a>
+                                <a href="{{ route('admin.user.edit', $p) }}"
+                                    class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Edit</a>
 
-                                <form method="POST" action="{{ route('admin.user.reset', $p) }}" onsubmit="return confirm(@js('Reset kata sandi '.$p->nama_pengguna.'?'))"
-                                    @csrf
-                                    <button type="submit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Reset sandi</button>
-                                </form>
+                                <a href="{{ route('admin.user.edit', $p) }}#reset"
+                                    class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Reset
+                                    sandi</a>
 
                                 @unless ($p->is(auth()->user()))
                                     <form method="POST" action="{{ route('admin.user.status', $p) }}">
                                         @csrf @method('PATCH')
-                                        <button type="submit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">{{ $p->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                                        <button type="submit"
+                                            class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">{{ $p->status_aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                                     </form>
 
-                                    <form method="POST" action="{{ route('admin.user.destroy', $p) }}" onsubmit="return confirm(@js('Hapus akun '.$p->nama_pengguna.'?'))"
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-merah hover:bg-red-50">Hapus</button>
+                                    <form method="POST" action="{{ route('admin.user.destroy', $p) }}"
+                                        onsubmit="return confirm(@js('Hapus akun ' . $p->nama_pengguna . '?'))" @csrf @method('DELETE')
+                                        <button type="submit"
+                                        class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-merah hover:bg-red-50">
+                                        Hapus</button>
                                     </form>
                                 @endunless
                             </div>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-4 py-12 text-center text-redup">Tidak ada akun yang cocok.</td></tr>
+                    <tr>
+                        <td colspan="5" class="px-4 py-12 text-center text-redup">Tidak ada akun yang cocok.</td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Support\Arr;
 use App\Models\LogAktivitas;
+use Illuminate\Validation\Rules\Password;
 
 class UserController extends Controller
 {
@@ -73,15 +74,21 @@ class UserController extends Controller
         return redirect()->route('admin.user.index')->with('sukses', "Akun {$pengguna->nama_pengguna} berhasil diperbarui.");
     }
 
-    public function resetSandi(Pengguna $pengguna)
+    public function resetSandi(Request $request, Pengguna $pengguna)
     {
-        $sandi = Str::password(12, symbols: false);
-        $pengguna->update(['password_hash' => Hash::make($sandi)]);
+        $data = $request->validate([
+            'sandi' => ['required', 'confirmed', Password::min(8)],
+        ], [
+            'sandi.required' => 'Kata sandi baru wajib diisi.',
+            'sandi.confirmed' => 'Konfirmasi kata sandi tidak sama.',
+            'sandi.min' => 'Kata sandi minimal 8 karakter.',
+        ]);
+
+        $pengguna->update(['password_hash' => Hash::make($data['sandi'])]);
         LogAktivitas::catat('reset', 'akun', $pengguna->id_pengguna, "Mereset kata sandi {$pengguna->nama_pengguna}");
 
-        return back()
-            ->with('sukses', "Kata sandi {$pengguna->nama_pengguna} direset.")
-            ->with('sandi_baru', ['email' => $pengguna->email, 'sandi' => $sandi]);
+        return redirect()->route('admin.user.index')
+            ->with('sukses', "Kata sandi {$pengguna->nama_pengguna} berhasil diganti.");
     }
 
     public function ubahStatus(Request $request, Pengguna $pengguna)

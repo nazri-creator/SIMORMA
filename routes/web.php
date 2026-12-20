@@ -12,6 +12,10 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\Admin\RelasiPembinaController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Ormawa\BuktiProkerController;
+use App\Http\Controllers\Ormawa\ProkerController;
+use App\Http\Controllers\Ormawa\BerkasController;
+use App\Http\Controllers\Ormawa\NotifikasiController;
 
 
 Route::get('/', fn() => redirect()->route('splash'));
@@ -40,12 +44,28 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', CekRole::class . ':a
     Route::get('laporan/pdf', [LaporanController::class, 'pdf'])->name('laporan.pdf');
 });
 
+// ormawa
+Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class . ':ormawa'])->group(function () {
+    Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
+    Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
+    Route::get('berkas', [BerkasController::class, 'index'])->name('berkas.index');
+    Route::get('berkas/{folder}', [BerkasController::class, 'show'])->name('berkas.show');
+    Route::post('berkas/{folder}', [BerkasController::class, 'store'])->name('berkas.store');
+    Route::get('berkas/laporan/{laporan}', [BerkasController::class, 'unduh'])->name('berkas.unduh');
+    Route::post('berkas/laporan/{laporan}/ulang', [BerkasController::class, 'ulang'])->name('berkas.ulang');
+    Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+    Route::post('notifikasi/baca', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca');
+});
+
 // Satu grup per role. Halaman yang belum dibuat otomatis memakai halaman sementara.
 foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role) {
     Route::prefix($role)->name($role . '.')
         ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () use ($role) {
             Route::get('/', [DashboardController::class, 'index'])->defaults('role', $role)->name('dashboard');
+            if ($role !== 'admin') {
+                Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+            }
             Route::get('/{halaman}', PlaceholderController::class)->defaults('role', $role)->name('halaman');
         });
 }

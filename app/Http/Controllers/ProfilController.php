@@ -10,7 +10,9 @@ class ProfilController extends Controller
 {
     public function show()
     {
-        return view('admin.profil', ['pengguna' => auth()->user()]);
+        $pengguna = auth()->user()->load('lembaga.pembina', 'lembagaBinaan');
+
+        return view($pengguna->peran === 'admin' ? 'admin.profil' : 'profil', compact('pengguna'));
     }
 
     public function ubahSandi(UbahSandiRequest $request)
