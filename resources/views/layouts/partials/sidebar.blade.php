@@ -1,7 +1,7 @@
 <aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-garis bg-white px-4 py-6">
     <a href="{{ url($role) }}" class="mb-8 flex items-center gap-3 px-2">
         <span class="grid size-9 place-items-center rounded-xl bg-hijau text-sm font-bold text-white">SM</span>
-        <span class="text-base font-bold tracking-wide">SIMORMAWA</span>
+        <span class="text-base font-bold tracking-wide">SIMORMA</span>
     </a>
 
     <nav class="flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Menu utama">

@@ -26,7 +26,7 @@ class LaporanController extends Controller
         return response()->streamDownload(function () use ($d) {
             $f = fopen('php://output', 'w');
             fwrite($f, "\xEF\xBB\xBF");
-            fputcsv($f, ['Laporan SIMORMAWA', $d['label']], ';');
+            fputcsv($f, ['Laporan SIMORMA', $d['label']], ';');
             fputcsv($f, ['Lembaga', $d['nama_lembaga']], ';');
             fputcsv($f, ['Proker', $d['proker']], ';');
             fputcsv($f, ['Berkas diterima', $d['diterima']], ';');
@@ -36,13 +36,13 @@ class LaporanController extends Controller
                 fputcsv($f, [$bulan, $d['berkas_per_bulan'][$i]], ';');
             }
             fclose($f);
-        }, 'laporan-simormawa.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'laporan-SIMORMA.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function pdf(Request $request)
     {
         return Pdf::loadView('admin.laporan.pdf', ['d' => $this->ambil($request)])
-            ->download('laporan-simormawa.pdf');
+            ->download('laporan-SIMORMA.pdf');
     }
 
     private function ambil(Request $request): array

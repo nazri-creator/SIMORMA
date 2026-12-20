@@ -18,6 +18,7 @@ class SimpanLembagaRequest extends FormRequest
 
         return [
             'nama_lembaga' => ['required', 'string', 'max:100', Rule::unique('lembaga', 'nama_lembaga')->ignore($id, 'id_lembaga')],
+            'kode' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9-]+$/', Rule::unique('lembaga', 'kode')->ignore($id, 'id_lembaga')],
             'jenis_lembaga' => ['required', Rule::in(['BEM', 'DPM', 'HIMA', 'UKM'])],
         ];
     }
@@ -30,6 +31,10 @@ class SimpanLembagaRequest extends FormRequest
             'nama_lembaga.unique' => 'Nama lembaga sudah terdaftar.',
             'jenis_lembaga.required' => 'Pilih jenis lembaga.',
             'jenis_lembaga.in' => 'Jenis lembaga tidak valid.',
+            'kode.required' => 'Kode lembaga wajib diisi.',
+            'kode.max' => 'Kode lembaga maksimal 20 karakter.',
+            'kode.regex' => 'Kode hanya boleh huruf, angka, dan tanda hubung (contoh: HIMA-TI).',
+            'kode.unique' => 'Kode lembaga sudah dipakai.',
         ];
     }
 }

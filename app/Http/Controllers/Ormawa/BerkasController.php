@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Folder;
 use App\Models\Laporan;
 use App\Models\LogAktivitas;
+use App\Services\NamaBerkas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -37,7 +38,7 @@ class BerkasController extends Controller
 
         $sorotan = Folder::untukLembaga($id)
             ->whereDate('batas_pengumpulan', '>=', today())
-            ->whereDoesntHave('laporan', fn ($l) => $l->where('id_lembaga', $id))
+            ->whereDoesntHave('laporan', fn($l) => $l->where('id_lembaga', $id))
             ->orderBy('batas_pengumpulan')
             ->first()?->sorotan();
 
@@ -47,7 +48,7 @@ class BerkasController extends Controller
             'periode' => $periode,
             'acuan' => $acuan,
             'labelPeriode' => match ($periode) {
-                'minggu' => $mulai->locale('id')->translatedFormat('d M').' – '.$akhir->locale('id')->translatedFormat('d M Y'),
+                'minggu' => $mulai->locale('id')->translatedFormat('d M') . ' – ' . $akhir->locale('id')->translatedFormat('d M Y'),
                 'bulan' => $mulai->locale('id')->translatedFormat('F Y'),
                 'tahun' => (string) $mulai->year,
             },
@@ -89,9 +90,15 @@ class BerkasController extends Controller
 
         $pengguna = $request->user();
         $terlambat = $folder->batas_pengumpulan->copy()->endOfDay()->isPast();
+        $lembaga = $pengguna->lembaga;
+        $urut = Laporan::withTrashed()
+            ->where('id_folder', $folder->id_folder)
+            ->where('id_lembaga', $pengguna->id_lembaga)
+            ->count() + 1;
 
         foreach ($request->file('berkas') as $file) {
             $ukuran = $file->getSize();
+            $path = NamaBerkas::simpan($file, $folder, $lembaga, $urut++);
 
             Laporan::create([
                 'id_folder' => $folder->id_folder,
@@ -99,8 +106,8 @@ class BerkasController extends Controller
                 'id_pengguna' => $pengguna->id_pengguna,
                 'nama_pengunggah' => $pengguna->nama_pengguna,
                 'nama_file_asli' => $file->getClientOriginalName(),
-                'nama_file_server' => $file->store("berkas/{$folder->id_folder}"),
-                'jenis_file' => strtolower($file->getClientOriginalExtension()),
+                'nama_file_server' => $path,
+                'jenis_file' => pathinfo($path, PATHINFO_EXTENSION),
                 'ukuran_file' => $ukuran,
                 'status_unggah' => $terlambat ? 'terlambat' : 'sudah_masuk',
                 'tanggal_unggah_pertama' => now(),
@@ -109,7 +116,7 @@ class BerkasController extends Controller
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengunggah berkas ke folder {$folder->nama_folder}");
 
-        return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan BEM.');
+        return back()->with('sukses', count($request->file('berkas')) . ' berkas diunggah. Menunggu pemeriksaan BEM.');
     }
 
     // Mengganti file yang ditolak; tanggal unggah pertama dan status tepat waktu/terlambat tetap.
@@ -133,13 +140,19 @@ class BerkasController extends Controller
 
         $file = $request->file('berkas');
         $ukuran = $file->getSize();
+        $fileLama = $laporan->nama_file_server;
+
+        Storage::delete($fileLama);
+
+        preg_match('/_(\d{2})\.[^.]+$/', $fileLama, $m);
+        $path = NamaBerkas::simpan($file, $laporan->folder, $laporan->lembaga, isset($m[1]) ? (int) $m[1] : 1);
 
         $laporan->update([
             'id_pengguna' => $request->user()->id_pengguna,
             'nama_pengunggah' => $request->user()->nama_pengguna,
             'nama_file_asli' => $file->getClientOriginalName(),
-            'nama_file_server' => $file->store("berkas/{$laporan->id_folder}"),
-            'jenis_file' => strtolower($file->getClientOriginalExtension()),
+            'nama_file_server' => $path,
+            'jenis_file' => pathinfo($path, PATHINFO_EXTENSION),
             'ukuran_file' => $ukuran,
             'status_verifikasi' => 'menunggu',
             'id_verifikator' => null,
@@ -156,6 +169,6 @@ class BerkasController extends Controller
     {
         Gate::authorize('view', $laporan);
 
-        return Storage::download($laporan->nama_file_server, $laporan->nama_file_asli);
+        return Storage::download($laporan->nama_file_server, basename($laporan->nama_file_server));
     }
 }

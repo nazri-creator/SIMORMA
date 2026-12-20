@@ -1,4 +1,4 @@
-# Konteks SIMORMAWA
+# Konteks SIMORMA
 
 Kode di repo adalah kebenaran. Dokumen ini hanya menjelaskan aturan dan keputusan yang tidak terlihat di kode.
 

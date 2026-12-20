@@ -13,6 +13,7 @@ class Lembaga extends Model
         'nama_lembaga',
         'jenis_lembaga',
         'status_aktif',
+        'kode'
     ];
 
     public function pengguna()

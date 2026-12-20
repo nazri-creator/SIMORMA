@@ -5,7 +5,7 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-/* Token desain SIMORMAWA (dari Figma). Warna dan ukuran diubah di sini, bukan di tiap halaman. */
+/* Token desain SIMORMA (dari Figma). Warna dan ukuran diubah di sini, bukan di tiap halaman. */
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 

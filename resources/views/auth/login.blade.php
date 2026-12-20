@@ -11,7 +11,7 @@
 
             <div class="relative flex items-center gap-3">
                 <span class="grid size-11 place-items-center rounded-xl bg-white text-base font-bold text-hijau">SM</span>
-                <span class="text-lg font-bold tracking-wide">SIMORMAWA</span>
+                <span class="text-lg font-bold tracking-wide">SIMORMA</span>
             </div>
 
             <div class="relative max-w-lg">

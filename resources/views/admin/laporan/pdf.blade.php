@@ -11,7 +11,7 @@
     </style>
 </head>
 <body>
-    <h1>Laporan SIMORMAWA</h1>
+    <h1>Laporan SIMORMA</h1>
     <p>{{ $d['label'] }} · {{ $d['nama_lembaga'] }}</p>
     <table>
         <tr><th>Proker</th><td>{{ $d['proker'] }}</td></tr>

@@ -12,10 +12,12 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\Admin\RelasiPembinaController;
 use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\ArsipController;
 use App\Http\Controllers\Ormawa\BuktiProkerController;
 use App\Http\Controllers\Ormawa\ProkerController;
 use App\Http\Controllers\Ormawa\BerkasController;
 use App\Http\Controllers\Ormawa\NotifikasiController;
+
 
 
 Route::get('/', fn() => redirect()->route('splash'));
@@ -35,6 +37,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', CekRole::class . ':a
     Route::resource('user', UserController::class)->parameters(['user' => 'pengguna'])->except('show');
     Route::patch('user/{pengguna}/status', [UserController::class, 'ubahStatus'])->name('user.status');
     Route::post('user/{pengguna}/reset-sandi', [UserController::class, 'resetSandi'])->name('user.reset');
+    Route::get('berkas', [ArsipController::class, 'index'])->name('arsip.index');
+    Route::get('berkas/{laporan}/unduh', [ArsipController::class, 'unduh'])->withTrashed()->name('arsip.unduh');
+    Route::post('berkas/{laporan}/pulihkan', [ArsipController::class, 'pulihkan'])->withTrashed()->name('arsip.pulihkan');
     Route::get('relasi', [RelasiPembinaController::class, 'index'])->name('relasi.index');
     Route::get('relasi/{pengguna}/edit', [RelasiPembinaController::class, 'edit'])->name('relasi.edit');
     Route::put('relasi/{pengguna}', [RelasiPembinaController::class, 'update'])->name('relasi.update');

@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1F5A4F">
-    <title>@yield('title', 'Beranda') · SIMORMAWA</title>
+    <title>@yield('title', 'Beranda') · SIMORMA</title>
     @include('layouts.partials.fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
