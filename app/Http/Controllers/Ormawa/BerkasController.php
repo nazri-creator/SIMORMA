@@ -123,7 +123,7 @@ class BerkasController extends Controller
     public function ulang(Request $request, Laporan $laporan)
     {
         Gate::authorize('update', $laporan);
-        abort_unless($laporan->status_verifikasi === 'ditolak', 403, 'Hanya berkas yang ditolak yang bisa diunggah ulang.');
+        abort_unless(in_array($laporan->status_verifikasi, ['menunggu', 'ditolak'], true), 403, 'Berkas yang sudah diterima tidak bisa diunggah ulang.');
 
         $validator = Validator::make($request->all(), [
             'berkas' => ['required', 'file', 'max:10240', 'mimes:pdf,docx'],

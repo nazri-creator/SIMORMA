@@ -16,12 +16,20 @@ class SimpanRelasiPembinaRequest extends FormRequest
     {
         return [
             'lembaga' => ['nullable', 'array'],
-            'lembaga.*' => ['integer', 'distinct', Rule::exists('lembaga', 'id_lembaga')],
+            'lembaga.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('lembaga', 'id_lembaga'),
+                Rule::unique('pembina_lembaga', 'id_lembaga')->ignore($this->route('pengguna')?->id_pengguna, 'id_pengguna'),
+            ],
         ];
     }
 
-    public function messages(): array
-    {
-        return ['lembaga.*.exists' => 'Ada lembaga yang tidak ditemukan.'];
-    }
+        public function messages(): array
+        {
+            return [
+            'lembaga.*.exists' => 'Ada lembaga yang tidak ditemukan.',
+            'lembaga.*.unique' => 'Ada lembaga yang sudah punya pembina lain.',
+            ];
+        }
 }
