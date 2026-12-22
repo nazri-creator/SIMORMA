@@ -19,6 +19,7 @@ use App\Http\Controllers\Ormawa\BerkasController;
 use App\Http\Controllers\Ormawa\NotifikasiController;
 use App\Http\Controllers\Pengelola\FolderController;
 use App\Http\Controllers\Pengelola\PeriksaController;
+use App\Http\Controllers\Pengelola\PengingatController;
 
 
 
@@ -76,6 +77,8 @@ foreach (['bem', 'dpm'] as $role) {
             Route::post('berkas/laporan/{laporan}/terima', [PeriksaController::class, 'terima'])->name('berkas.terima');
             Route::post('berkas/laporan/{laporan}/tolak', [PeriksaController::class, 'tolak'])->name('berkas.tolak');
             Route::post('berkas', [FolderController::class, 'store'])->name('berkas.store');
+            Route::get('pengingat', [PengingatController::class, 'create'])->name('pengingat.create');
+            Route::post('pengingat', [PengingatController::class, 'store'])->name('pengingat.store');
         });
 }
 
