@@ -17,6 +17,8 @@ use App\Http\Controllers\Ormawa\BuktiProkerController;
 use App\Http\Controllers\Ormawa\ProkerController;
 use App\Http\Controllers\Ormawa\BerkasController;
 use App\Http\Controllers\Ormawa\NotifikasiController;
+use App\Http\Controllers\Pengelola\FolderController;
+use App\Http\Controllers\Pengelola\PeriksaController;
 
 
 
@@ -61,6 +63,21 @@ Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class . '
     Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('notifikasi/baca', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca');
 });
+
+// bem dan dpm: folder pengumpulan
+foreach (['bem', 'dpm'] as $role) {
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
+        ->group(function () {
+            Route::get('berkas', [FolderController::class, 'index'])->name('berkas.index');
+            Route::get('berkas/buat', [FolderController::class, 'create'])->name('berkas.create');
+            Route::get('berkas/{folder}', [PeriksaController::class, 'folder'])->whereNumber('folder')->name('berkas.folder');
+            Route::get('berkas/laporan/{laporan}/unduh', [PeriksaController::class, 'unduh'])->name('berkas.unduh');
+            Route::post('berkas/laporan/{laporan}/terima', [PeriksaController::class, 'terima'])->name('berkas.terima');
+            Route::post('berkas/laporan/{laporan}/tolak', [PeriksaController::class, 'tolak'])->name('berkas.tolak');
+            Route::post('berkas', [FolderController::class, 'store'])->name('berkas.store');
+        });
+}
 
 // Satu grup per role. Halaman yang belum dibuat otomatis memakai halaman sementara.
 foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role) {
