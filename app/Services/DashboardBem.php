@@ -21,6 +21,8 @@ class DashboardBem
         $tahun = max(2020, min(2100, $tahun));
         $jenis = array_key_exists((string) $jenis, self::JENIS) ? (string) $jenis : '';
         $idBem = $pengguna->id_lembaga;
+                // BEM memantau Ormawa. DPM memantau Ormawa dan BEM.
+        $dipantau = $pengguna->peran === 'dpm' ? ['HIMA', 'UKM', 'BEM'] : self::ORMAWA;
 
         $salam = match (true) {
             now()->hour < 11 => 'Pagi',
@@ -29,10 +31,10 @@ class DashboardBem
             default => 'Malam',
         };
 
-        $ormawa = fn () => DB::table('lembaga')->whereIn('jenis_lembaga', self::ORMAWA)->where('status_aktif', true);
+        $ormawa = fn () => DB::table('lembaga')->whereIn('jenis_lembaga', $dipantau)->where('status_aktif', true);
         $prokerOrmawa = fn () => DB::table('proker')
             ->join('lembaga', 'lembaga.id_lembaga', '=', 'proker.id_lembaga')
-            ->whereIn('lembaga.jenis_lembaga', self::ORMAWA)
+            ->whereIn('lembaga.jenis_lembaga', $dipantau)
             ->whereNull('proker.dihapus_pada');
         // Folder yang dibuat oleh lembaga BEM ini.
         $folderBem = fn () => DB::table('folder')
@@ -111,7 +113,7 @@ class DashboardBem
         $jumlahBerkas = DB::table('laporan')->where('id_lembaga', $idBem)->whereNull('dihapus_pada')->count();
         $milikSaya[] = [
             'ikon' => 'target',
-            'judul' => 'Proker BEM',
+            'judul' => 'Proker '.strtoupper($pengguna->peran),
             'sub' => "{$jumlahProker} proker · {$jumlahBerkas} berkas",
             'badge' => null,
             'persen' => (int) round($prokerBem()->avg('persentase') ?? 0),
@@ -165,7 +167,7 @@ class DashboardBem
             ->join('pengguna', 'pengguna.id_pengguna', '=', 'folder.id_pembuat')
             ->join('lembaga', 'lembaga.id_lembaga', '=', 'laporan.id_lembaga')
             ->where('pengguna.id_lembaga', $idBem)
-            ->whereIn('lembaga.jenis_lembaga', self::ORMAWA)
+            ->whereIn('lembaga.jenis_lembaga', $dipantau)
             ->whereNull('laporan.dihapus_pada')
             ->when($jenisFolder, fn ($q) => $q->where('folder.jenis_berkas', $jenisFolder))
             ->orderByDesc('laporan.tanggal_unggah_pertama')

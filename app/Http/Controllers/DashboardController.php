@@ -11,7 +11,8 @@ class DashboardController extends Controller
 {
     public function index(string $role)
     {
-        $view = $role . '.dashboard';
+        // DPM memakai tampilan dashboard BEM.
+        $view = $role === 'dpm' ? 'bem.dashboard' : $role . '.dashboard';
 
         if (! view()->exists($view)) {
             return view('placeholder', ['judul' => 'Dashboard ' . strtoupper($role)]);
@@ -20,7 +21,7 @@ class DashboardController extends Controller
         return view($view, match ($role) {
             'ormawa' => DashboardOrmawa::data(Auth::user()),
             'admin' => DashboardAdmin::data(),
-            'bem' => DashboardBem::data(Auth::user(), (int) request('tahun', now()->year), request('jenis')),
+            'bem', 'dpm' => DashboardBem::data(Auth::user(), (int) request('tahun', now()->year), request('jenis')) + ['role' => $role],
             default => [],
         });
     }

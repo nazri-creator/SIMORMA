@@ -10,7 +10,7 @@
                 <h1 class="text-2xl font-bold">{{ $sapaan }}</h1>
                 <p class="mt-1 text-sm text-redup">{{ $tanggal }} · Ringkasan Ormawa</p>
             </div>
-            <x-ui.tombol ikon="chart" :href="url('bem/laporan')">Lihat Laporan</x-ui.tombol>
+            <x-ui.tombol ikon="chart" :href="url($role.'/laporan')">Lihat Laporan</x-ui.tombol>
         </x-ui.card>
 
         <div class="col-span-6 grid grid-cols-2 gap-4">
@@ -82,7 +82,7 @@
         <x-ui.card class="col-span-5">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-base font-semibold">Proker & Berkas Saya</h2>
-                <a href="{{ url('bem/berkas') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat</a>
+                <a href="{{ url($role.'/berkas') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat</a>
             </div>
             <ul class="space-y-5">
                 @foreach ($milik_saya as $m)
@@ -108,7 +108,7 @@
         <x-ui.card class="col-span-7">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-base font-semibold">Progres per Ormawa</h2>
-                <a href="{{ url('bem/ormawa') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
+                <a href="{{ url($role.'/ormawa') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
             </div>
             <ul class="space-y-4">
                 @forelse ($per_ormawa as $o)
@@ -138,7 +138,7 @@
         <x-ui.card class="col-span-12">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-base font-semibold">Berkas Terbaru</h2>
-                <a href="{{ url('bem/berkas') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
+                <a href="{{ url($role.'/berkas') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
             </div>
 
             <div class="mb-4 flex gap-2">
