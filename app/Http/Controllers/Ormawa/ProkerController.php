@@ -44,8 +44,7 @@ class ProkerController extends Controller
         $proker->update(['persentase' => $proker->hitungPersentase()]);
         LogAktivitas::catat('buat', 'proker', $proker->id_proker, "Membuat proker {$proker->judul_proker}");
 
-        return redirect()->route('ormawa.proker.show', $proker)
-            ->with('sukses', "{$proker->judul_proker} berhasil ditambahkan.");
+        return redirect()->route($request->user()->peran.'.proker.show', $proker);
     }
 
     public function show(Proker $proker)
@@ -72,7 +71,6 @@ class ProkerController extends Controller
         $proker->save();
         LogAktivitas::catat('ubah', 'proker', $proker->id_proker, "Memperbarui proker {$proker->judul_proker}");
 
-        return redirect()->route('ormawa.proker.show', $proker)
-            ->with('sukses', "{$proker->judul_proker} berhasil diperbarui.");
+        return redirect()->route($request->user()->peran.'.proker.show', $proker);
     }
 }

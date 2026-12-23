@@ -23,6 +23,7 @@ use App\Http\Controllers\Pengelola\PengingatController;
 
 
 
+
 Route::get('/', fn() => redirect()->route('splash'));
 Route::get('/mulai', [OnboardingController::class, 'splash'])->name('splash');
 Route::get('/onboarding/{nomor}', [OnboardingController::class, 'langkah'])->whereNumber('nomor')->name('onboarding');
@@ -79,6 +80,13 @@ foreach (['bem', 'dpm'] as $role) {
             Route::post('berkas', [FolderController::class, 'store'])->name('berkas.store');
             Route::get('pengingat', [PengingatController::class, 'create'])->name('pengingat.create');
             Route::post('pengingat', [PengingatController::class, 'store'])->name('pengingat.store');
+            Route::get('berkas-saya', [BerkasController::class, 'index'])->name('saya.index');
+            Route::get('berkas-saya/{folder}', [BerkasController::class, 'show'])->whereNumber('folder')->name('saya.show');
+            Route::post('berkas-saya/{folder}', [BerkasController::class, 'store'])->whereNumber('folder')->name('saya.store');
+            Route::get('berkas-saya/laporan/{laporan}', [BerkasController::class, 'unduh'])->name('saya.unduh');
+            Route::post('berkas-saya/laporan/{laporan}/ulang', [BerkasController::class, 'ulang'])->name('saya.ulang');
+            Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
+            Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
         });
 }
 

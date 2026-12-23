@@ -25,5 +25,5 @@
 
 <div class="mt-6 flex items-center gap-3">
     <x-ui.tombol type="submit" ikon="check">Simpan Proker</x-ui.tombol>
-    <x-ui.tombol jenis="garis" :href="$proker->exists ? route('ormawa.proker.show', $proker) : route('ormawa.proker.index')">Batal</x-ui.tombol>
+    <x-ui.tombol jenis="garis" :href="$proker->exists ? route($prefix.'.proker.show', $proker) : route($prefix.'.proker.index')">Batal</x-ui.tombol>
 </div>

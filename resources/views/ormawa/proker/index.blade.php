@@ -4,7 +4,7 @@
 
 @section('content')
     <x-ui.page-header judul="Daftar Proker" :sub="$total.' program kerja · '.now()->year">
-        <x-ui.tombol ikon="plus" :href="route('ormawa.proker.create')">Tambah Proker</x-ui.tombol>
+        <x-ui.tombol ikon="plus" :href="route($prefix.'.proker.create')">Tambah Proker</x-ui.tombol>
     </x-ui.page-header>
 
     <x-ui.card class="mb-4">
@@ -39,7 +39,7 @@
                 $lengkap = $wajib->where('status', 'diterima')->count();
                 $warna = ['berjalan' => 'bg-hijau', 'selesai' => 'bg-hijau', 'menunggu' => 'bg-kuning', 'macet' => 'bg-merah', 'draft' => 'bg-garis'][$p->status];
             @endphp
-            <a href="{{ route('ormawa.proker.show', $p) }}" class="block">
+            <a href="{{ route($prefix.'.proker.show', $p) }}" class="block">
                 <x-ui.card class="h-full transition-shadow hover:shadow-md">
                     <div class="flex items-start gap-3">
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon nama="target" class="size-5" /></span>

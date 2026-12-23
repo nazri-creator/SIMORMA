@@ -14,8 +14,8 @@
 
     <x-ui.page-header :judul="$proker->judul_proker" :sub="'Program kerja · '.$proker->tanggal_pelaksanaan->locale('id')->translatedFormat('d F Y')">
         <x-ui.badge :status="$proker->status">{{ \App\Models\Proker::STATUS[$proker->status] }}</x-ui.badge>
-        <x-ui.tombol jenis="garis" :href="route('ormawa.proker.index')">Kembali</x-ui.tombol>
-        <x-ui.tombol :href="route('ormawa.proker.edit', $proker)">Edit Proker</x-ui.tombol>
+        <x-ui.tombol jenis="garis" :href="route($prefix.'.proker.index')">Kembali</x-ui.tombol>
+        <x-ui.tombol :href="route($prefix.'.proker.edit', $proker)">Edit Proker</x-ui.tombol>
     </x-ui.page-header>
 
     <div class="grid grid-cols-12 items-start gap-4">
@@ -97,7 +97,7 @@
             @if (in_array($proker->status, ['berjalan', 'macet']))
                 <x-ui.card>
                     <h2 class="text-base font-semibold">Upload Bukti Dokumentasi</h2>
-                    <form method="POST" action="{{ route('ormawa.proker.bukti', $proker) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
+                    <form method="POST" action="{{ route($prefix.'.proker.bukti', $proker) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
                         @csrf
                         <x-ui.select label="Jenis bukti" name="jenis_bukti" kosong="Pilih jenis bukti"
                             :opsi="collect(\App\Models\Proker::SLOT_BUKTI)->map(fn ($s) => $s[0])->all()" />

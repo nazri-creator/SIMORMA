@@ -15,7 +15,7 @@
     @endphp
 
     <x-ui.page-header :judul="$folder->nama_folder" :sub="'Folder dari ' . ($folder->pembuat?->nama_lembaga ?? 'BEM')">
-        <x-ui.tombol jenis="garis" :href="route('ormawa.berkas.index')">Kembali</x-ui.tombol>
+        <x-ui.tombol jenis="garis" :href="route($berkas.'.index')">Kembali</x-ui.tombol>
     </x-ui.page-header>
 
     <div class="grid grid-cols-12 items-start gap-4">
@@ -34,7 +34,7 @@
         <div class="col-span-7 space-y-4">
             <x-ui.card>
                 <h2 class="text-base font-semibold">Upload Berkas</h2>
-                <form method="POST" action="{{ route('ormawa.berkas.store', $folder) }}" enctype="multipart/form-data"
+                <form method="POST" action="{{ route($berkas.'.store', $folder) }}" enctype="multipart/form-data"
                     class="mt-4">
                     @csrf
                     <div
@@ -73,7 +73,7 @@
                                     class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon
                                         nama="file" class="size-5" /></span>
                                 <div class="min-w-0 flex-1">
-                                    <a href="{{ route('ormawa.berkas.unduh', $l) }}"
+                                    <a href="{{ route($berkas.'.unduh', $l) }}"
                                         class="block truncate text-sm font-semibold hover:underline">{{ $l->nama_file_asli }}</a>
                                     <p class="text-xs text-redup">
                                         {{ $l->tanggal_unggah_pertama->locale('id')->translatedFormat('d M Y') }} ·
@@ -90,7 +90,7 @@
                                     <p class="text-xs font-semibold text-red-600">Catatan BEM</p>
                                     <p class="mt-1 text-sm text-red-600">
                                         {{ $l->catatan_verifikasi ?: 'Berkas ditolak. Mohon unggah ulang.' }}</p>
-                                    <form method="POST" action="{{ route('ormawa.berkas.ulang', $l) }}"
+                                    <form method="POST" action="{{ route($berkas.'.ulang', $l) }}"
                                         enctype="multipart/form-data" class="mt-3 flex items-center gap-3">
                                         @csrf
                                         <input type="file" name="berkas" accept=".pdf,.docx" required
@@ -101,7 +101,7 @@
                             @endif
                         </li>
                         @if ($l->status_verifikasi === 'menunggu')
-                            <form method="POST" action="{{ route('ormawa.berkas.ulang', $l) }}"
+                            <form method="POST" action="{{ route($berkas.'.ulang', $l) }}"
                                 enctype="multipart/form-data" class="mt-3 flex items-center gap-3">
                                 @csrf
                                 <input type="file" name="berkas" accept=".pdf,.docx" required
