@@ -3,24 +3,24 @@
 namespace App\Services;
 
 use App\Models\Pengguna;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * DATA CONTOH untuk membangun tampilan. Tiap bagian bertanda BACKEND-GANTI
- * harus diganti dengan query asli; bentuk array yang dikembalikan jangan diubah
- * supaya view tidak perlu disentuh.
- *
- * Aturan akses (KONTEKS): BEM hanya melihat Ormawa (HIMA/UKM) dan lembaganya sendiri.
+ * Dashboard BEM. Aturan akses (KONTEKS): BEM hanya melihat Ormawa (HIMA/UKM) dan lembaganya sendiri.
  * Jangan pernah menyertakan data DPM di query mana pun di sini.
  */
 class DashboardBem
 {
     const JENIS = ['' => 'Semua', 'lpj' => 'LPJ', 'proposal' => 'Proposal', 'laporan' => 'Laporan'];
+    const ORMAWA = ['HIMA', 'UKM'];
 
     public static function data(Pengguna $pengguna, int $tahun, ?string $jenis): array
     {
         $tahun = max(2020, min(2100, $tahun));
         $jenis = array_key_exists((string) $jenis, self::JENIS) ? (string) $jenis : '';
+        $idBem = $pengguna->id_lembaga;
 
         $salam = match (true) {
             now()->hour < 11 => 'Pagi',
@@ -29,94 +29,181 @@ class DashboardBem
             default => 'Malam',
         };
 
+        $ormawa = fn () => DB::table('lembaga')->whereIn('jenis_lembaga', self::ORMAWA)->where('status_aktif', true);
+        $prokerOrmawa = fn () => DB::table('proker')
+            ->join('lembaga', 'lembaga.id_lembaga', '=', 'proker.id_lembaga')
+            ->whereIn('lembaga.jenis_lembaga', self::ORMAWA)
+            ->whereNull('proker.dihapus_pada');
+        // Folder yang dibuat oleh lembaga BEM ini.
+        $folderBem = fn () => DB::table('folder')
+            ->join('pengguna', 'pengguna.id_pengguna', '=', 'folder.id_pembuat')
+            ->where('pengguna.id_lembaga', $idBem);
+
+        // [1/8] Statistik.
+        $statistik = [
+            ['label' => 'Ormawa aktif', 'ikon' => 'building', 'nilai' => (string) $ormawa()->count(), 'delta' => null, 'naik' => true],
+            ['label' => 'Proker aktif', 'ikon' => 'target', 'nilai' => (string) $prokerOrmawa()->where('proker.status', 'berjalan')->count(), 'delta' => null, 'naik' => true],
+        ];
+
+        // [2/8] Sorotan: folder BEM terdekat yang masih berjalan.
+        $f = $folderBem()
+            ->whereDate('folder.batas_pengumpulan', '>=', today())
+            ->orderBy('folder.batas_pengumpulan')
+            ->first(['folder.id_folder', 'folder.nama_folder', 'folder.tanggal_mulai', 'folder.batas_pengumpulan']);
+
+        $sorotan = null;
+        $total = $sudah = $menunggu = 0;
+        if ($f) {
+            $tujuan = fn ($q) => $q->select('id_lembaga')->from('folder_tujuan')->where('id_folder', $f->id_folder);
+            $laporanFolder = fn () => DB::table('laporan')->where('id_folder', $f->id_folder)->whereNull('dihapus_pada');
+
+            $total = DB::table('folder_tujuan')->where('id_folder', $f->id_folder)->count();
+            $sudah = $laporanFolder()->whereIn('id_lembaga', $tujuan)->distinct()->count('id_lembaga');
+            $menunggu = $laporanFolder()->whereIn('id_lembaga', $tujuan)->where('status_verifikasi', 'menunggu')->count();
+
+            $batas = Carbon::parse($f->batas_pengumpulan)->startOfDay();
+            $mulai = $f->tanggal_mulai ? Carbon::parse($f->tanggal_mulai)->startOfDay() : null;
+            $persen = ($mulai && $batas->gt($mulai))
+                ? (int) round(min(100, max(0, $mulai->diffInDays(today()) / $mulai->diffInDays($batas) * 100)))
+                : 0;
+
+            $sorotan = [
+                'judul' => $f->nama_folder,
+                'status' => 'Pengumpulan berjalan',
+                'baris' => [
+                    ['calendar', 'Batas '.$batas->locale('id')->translatedFormat('d F Y')],
+                    ['users', "{$sudah} dari {$total} Ormawa sudah kumpul"],
+                    ['file', "{$menunggu} berkas perlu diperiksa"],
+                ],
+                'besar' => (string) (int) today()->diffInDays($batas),
+                'kecil' => 'hari lagi',
+                'persen' => $persen,
+            ];
+        }
+
+        // [3/8] Insight, diturunkan dari folder di atas.
+        $insight = [
+            ['label' => 'Belum kumpul', 'nilai' => (string) max(0, $total - $sudah), 'catatan' => 'Perlu ditagihkan', 'warna' => 'text-merah'],
+            ['label' => 'Perlu diperiksa', 'nilai' => (string) $menunggu, 'catatan' => 'Menunggu keputusan', 'warna' => 'text-amber-700'],
+        ];
+
+        // [4/8] Proker dan berkas milik BEM sendiri.
+        $milikSaya = DB::table('folder')
+            ->join('folder_tujuan', 'folder_tujuan.id_folder', '=', 'folder.id_folder')
+            ->where('folder_tujuan.id_lembaga', $idBem)
+            ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('laporan')
+                ->whereColumn('laporan.id_folder', 'folder.id_folder')
+                ->where('laporan.id_lembaga', $idBem)
+                ->whereNull('laporan.dihapus_pada'))
+            ->orderBy('folder.batas_pengumpulan')
+            ->limit(2)
+            ->get(['folder.nama_folder', 'folder.batas_pengumpulan'])
+            ->map(fn ($r) => [
+                'ikon' => 'folder',
+                'judul' => $r->nama_folder,
+                'sub' => 'Deadline '.Carbon::parse($r->batas_pengumpulan)->locale('id')->translatedFormat('d F').' · 0 berkas',
+                'badge' => 'belum',
+                'persen' => 0,
+            ])->all();
+
+        $prokerBem = fn () => DB::table('proker')->where('id_lembaga', $idBem)->whereNull('dihapus_pada');
+        $jumlahProker = $prokerBem()->count();
+        $jumlahBerkas = DB::table('laporan')->where('id_lembaga', $idBem)->whereNull('dihapus_pada')->count();
+        $milikSaya[] = [
+            'ikon' => 'target',
+            'judul' => 'Proker BEM',
+            'sub' => "{$jumlahProker} proker · {$jumlahBerkas} berkas",
+            'badge' => null,
+            'persen' => (int) round($prokerBem()->avg('persentase') ?? 0),
+        ];
+
+        // [5/8] Proker per bulan (lintas Ormawa) untuk tahun terpilih.
+        $perBulan = $prokerOrmawa()->whereYear('proker.tanggal_pelaksanaan', $tahun)
+            ->get(['proker.tanggal_pelaksanaan', 'proker.persentase'])
+            ->groupBy(fn ($r) => (int) Carbon::parse($r->tanggal_pelaksanaan)->format('n'));
+
+        $jumlah = $progres = [];
+        for ($b = 1; $b <= 12; $b++) {
+            $baris = $perBulan->get($b, collect());
+            $jumlah[] = $baris->count();
+            $progres[] = $baris->isEmpty() ? null : (int) round($baris->avg('persentase'));
+        }
+
+        // [6/8] Status proker Ormawa.
+        $warna = ['selesai' => '#1f5a4f', 'berjalan' => '#22c55e', 'menunggu' => '#f5b301', 'macet' => '#ef4444', 'draft' => '#d5dedb'];
+        $status = $prokerOrmawa()->selectRaw('proker.status, COUNT(*) as jumlah')->groupBy('proker.status')->pluck('jumlah', 'status');
+        $statusProker = ['label' => [], 'data' => [], 'warna' => [], 'total' => 0];
+        foreach ($warna as $nama => $kode) {
+            if (($status[$nama] ?? 0) > 0) {
+                $statusProker['label'][] = ucfirst($nama);
+                $statusProker['data'][] = (int) $status[$nama];
+                $statusProker['warna'][] = $kode;
+                $statusProker['total'] += (int) $status[$nama];
+            }
+        }
+
+        // [7/8] Progres per Ormawa: 5 teratas menurut persentase.
+        $perOrmawa = $ormawa()
+            ->leftJoin('proker', fn ($j) => $j->on('proker.id_lembaga', '=', 'lembaga.id_lembaga')->whereNull('proker.dihapus_pada'))
+            ->groupBy('lembaga.id_lembaga', 'lembaga.nama_lembaga')
+            ->selectRaw('lembaga.nama_lembaga, COUNT(proker.id_proker) as proker, COALESCE(AVG(proker.persentase), 0) as persen')
+            ->orderByDesc('persen')
+            ->limit(5)
+            ->get()
+            ->map(fn ($r) => [
+                'nama' => $r->nama_lembaga,
+                'inisial' => Str::upper(Str::of($r->nama_lembaga)->explode(' ')->filter()->map(fn ($k) => mb_substr($k, 0, 1))->take(2)->join('')),
+                'proker' => (int) $r->proker,
+                'persen' => (int) round($r->persen),
+            ])->all();
+
+        // [8/8] Berkas terbaru: dikelompokkan per folder BEM, filter jenis.
+        $jenisFolder = ['lpj' => 'lpj', 'proposal' => 'proposal', 'laporan' => 'bulanan'][$jenis] ?? null;
+
+        $laporan = DB::table('laporan')
+            ->join('folder', 'folder.id_folder', '=', 'laporan.id_folder')
+            ->join('pengguna', 'pengguna.id_pengguna', '=', 'folder.id_pembuat')
+            ->join('lembaga', 'lembaga.id_lembaga', '=', 'laporan.id_lembaga')
+            ->where('pengguna.id_lembaga', $idBem)
+            ->whereIn('lembaga.jenis_lembaga', self::ORMAWA)
+            ->whereNull('laporan.dihapus_pada')
+            ->when($jenisFolder, fn ($q) => $q->where('folder.jenis_berkas', $jenisFolder))
+            ->orderByDesc('laporan.tanggal_unggah_pertama')
+            ->limit(200)
+            ->get(['folder.id_folder', 'folder.nama_folder', 'lembaga.nama_lembaga', 'laporan.status_verifikasi']);
+
+        $kelompok = $laporan->groupBy('id_folder');
+        $berkasTerbaru = $kelompok->take(5)->map(fn ($baris) => [
+            'folder' => $baris->first()->nama_folder,
+            'ormawa' => $baris->pluck('nama_lembaga')->unique()->take(2)->join(', ').($baris->pluck('nama_lembaga')->unique()->count() > 2 ? ', dll' : ''),
+            'jumlah' => $baris->count(),
+            'status' => match (true) {
+                $baris->contains('status_verifikasi', 'ditolak') => 'ditolak',
+                $baris->contains('status_verifikasi', 'menunggu') => 'menunggu',
+                default => 'diterima',
+            },
+        ])->values()->all();
+
+        $semuaBerkas = $kelompok->take(5)->flatten(1);
+        $ringkas = $semuaBerkas->where('status_verifikasi', 'menunggu')->count().' dari '.$semuaBerkas->count().' berkas perlu ditinjau';
+
         return [
             'sapaan' => 'Selamat '.$salam.', '.Str::of($pengguna->nama_pengguna)->before(' '),
             'tanggal' => now()->locale('id')->translatedFormat('l, d F Y'),
-
-            // BACKEND-GANTI [1/8] Statistik.
-            // Ormawa aktif: lembaga jenis HIMA/UKM dengan status_aktif = true.
-            // Proker aktif: proker status 'berjalan', dihapus_pada null, hanya lembaga HIMA/UKM.
-            // delta: belum ada tabel riwayat. Tentukan aturannya (mis. dibanding bulan lalu dari created_at) atau isi null.
-            'statistik' => [
-                ['label' => 'Ormawa aktif', 'ikon' => 'building', 'nilai' => '12', 'delta' => '+6%', 'naik' => true],
-                ['label' => 'Proker aktif', 'ikon' => 'target', 'nilai' => '84', 'delta' => '+2%', 'naik' => true],
-            ],
-
-            // BACKEND-GANTI [2/8] Sorotan: folder pengumpulan terdekat yang dibuat BEM ini.
-            // Sumber: folder (id_pembuat = BEM login, batas_pengumpulan >= hari ini, urut batas terdekat).
-            // baris[1] = jumlah lembaga di folder_tujuan yang sudah punya laporan (distinct id_lembaga) dari total folder_tujuan.
-            // baris[2] = jumlah laporan folder itu berstatus 'menunggu'.
-            // besar/kecil = sisa hari; persen = cincin waktu, rumusnya sama dengan Folder::sorotan().
-            // Kalau tidak ada folder aktif, isi null (view menampilkan kartu kosong).
-            'sorotan' => [
-                'judul' => 'LPJ Semester Genap',
-                'status' => 'Pengumpulan berjalan',
-                'baris' => [
-                    ['calendar', 'Batas 24 Mei 2025'],
-                    ['users', '8 dari 12 Ormawa sudah kumpul'],
-                    ['file', '3 berkas perlu diperiksa'],
-                ],
-                'besar' => '3',
-                'kecil' => 'hari lagi',
-                'persen' => 70,
-            ],
-
-            // BACKEND-GANTI [3/8] Insight, diturunkan dari folder pada [2/8].
-            // Belum kumpul = total folder_tujuan - yang sudah punya laporan (12 - 8 = 4).
-            // Perlu diperiksa = laporan status_verifikasi 'menunggu' (hanya milik Ormawa, bukan BEM sendiri).
-            'insight' => [
-                ['label' => 'Belum kumpul', 'nilai' => '4', 'catatan' => 'Perlu ditagihkan', 'warna' => 'text-merah'],
-                ['label' => 'Perlu diperiksa', 'nilai' => '3', 'catatan' => 'Menunggu keputusan', 'warna' => 'text-amber-700'],
-            ],
-
-            // BACKEND-GANTI [4/8] Proker & Berkas Saya: milik lembaga BEM sendiri.
-            // Baris berkas: folder yang menuju lembaga BEM ini (dibuat DPM) dan belum diunggah -> badge 'belum'.
-            // Baris proker: jumlah proker lembaga BEM, jumlah laporan BEM, persen = rata-rata proker.persentase.
-            'milik_saya' => [
-                ['ikon' => 'folder', 'judul' => 'Berkas LPJ 2026', 'sub' => 'Deadline 26 Mei · 1 berkas', 'badge' => 'belum', 'persen' => 0],
-                ['ikon' => 'target', 'judul' => 'Proker BEM', 'sub' => '2 proker · 3 berkas', 'badge' => null, 'persen' => 68],
-            ],
-
-            // BACKEND-GANTI [5/8] Proker per bulan untuk $tahun (hormati filter tahun).
-            // Jumlah: count proker per bulan dari tanggal_pelaksanaan; progres: rata-rata persentase per bulan (null jika kosong).
-            // Cara hitung sama dengan DashboardOrmawa, tetapi lintas Ormawa (jenis HIMA/UKM).
+            'statistik' => $statistik,
+            'sorotan' => $sorotan,
+            'insight' => $insight,
+            'milik_saya' => $milikSaya,
             'tahun' => $tahun,
             'bulan' => ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
-            'proker_per_bulan' => [4, 6, 8, 10, 16, 12, 9, 11, 7, 8, 5, 3],
-            'progres' => [30, 45, 50, 60, 72, 68, 70, 75, 66, 72, 65, 60],
-
-            // BACKEND-GANTI [6/8] Progres Proker: hitung proker per status.
-            // Pemetaan usulan: selesai -> Selesai, berjalan -> Berjalan, menunggu -> Belum diperiksa. Tentukan nasib draft/macet.
-            // total = jumlah proker yang dihitung. Warna boleh tetap.
-            'status_proker' => [
-                'label' => ['Selesai', 'Berjalan', 'Belum diperiksa'],
-                'data' => [38, 29, 17],
-                'warna' => ['#1f5a4f', '#f5b301', '#d5dedb'],
-                'total' => 84,
-            ],
-
-            // BACKEND-GANTI [7/8] Progres per Ormawa: per lembaga HIMA/UKM.
-            // proker = count proker; persen = rata-rata persentase proker lembaga itu; urut persen turun, ambil 5.
-            // inisial = 2 huruf pertama dari kata nama lembaga.
-            'per_ormawa' => [
-                ['nama' => 'HIMA Informatika', 'inisial' => 'HI', 'proker' => 6, 'persen' => 91],
-                ['nama' => 'UKM Seni', 'inisial' => 'US', 'proker' => 4, 'persen' => 86],
-                ['nama' => 'HIMA Manajemen', 'inisial' => 'HM', 'proker' => 5, 'persen' => 54],
-            ],
-
-            // BACKEND-GANTI [8/8] Berkas Terbaru, satu baris per folder.
-            // Sumber: laporan join folder join lembaga, kelompokkan per folder, urut unggahan terbaru, ambil 5.
-            // status per folder: ditolak > menunggu > diterima (aturan sama dengan Folder::statusLembaga()).
-            // Filter $jenis: lpj -> folder.jenis_berkas 'lpj', proposal -> 'proposal', laporan -> 'bulanan'; '' = semua.
-            // ringkas = "N dari M berkas perlu ditinjau" (menunggu dari total).
+            'proker_per_bulan' => $jumlah,
+            'progres' => $progres,
+            'status_proker' => $statusProker,
+            'per_ormawa' => $perOrmawa,
             'jenis' => $jenis,
             'filter_jenis' => self::JENIS,
-            'berkas_terbaru' => [
-                ['folder' => 'LPJ 2026', 'ormawa' => 'HIMA TI, UKM Seni', 'jumlah' => 3, 'status' => 'menunggu'],
-                ['folder' => 'Proposal 2026', 'ormawa' => 'HIMA Manajemen', 'jumlah' => 5, 'status' => 'diterima'],
-                ['folder' => 'Laporan Bulanan', 'ormawa' => 'UKM Seni', 'jumlah' => 1, 'status' => 'ditolak'],
-            ],
-            'ringkas' => '3 dari 8 berkas perlu ditinjau',
+            'berkas_terbaru' => $berkasTerbaru,
+            'ringkas' => $ringkas,
         ];
     }
 }
