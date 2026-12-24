@@ -20,6 +20,7 @@ use App\Http\Controllers\Ormawa\NotifikasiController;
 use App\Http\Controllers\Pengelola\FolderController;
 use App\Http\Controllers\Pengelola\PeriksaController;
 use App\Http\Controllers\Pengelola\PengingatController;
+use App\Http\Controllers\Pengelola\PantauController;
 
 
 
@@ -70,7 +71,7 @@ Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class . '
 foreach (['bem', 'dpm'] as $role) {
     Route::prefix($role)->name($role . '.')
         ->middleware(['auth', CekRole::class . ':' . $role])
-        ->group(function () {
+                ->group(function () use ($role) {
             Route::get('berkas', [FolderController::class, 'index'])->name('berkas.index');
             Route::get('berkas/buat', [FolderController::class, 'create'])->name('berkas.create');
             Route::get('berkas/{folder}', [PeriksaController::class, 'folder'])->whereNumber('folder')->name('berkas.folder');
@@ -87,6 +88,7 @@ foreach (['bem', 'dpm'] as $role) {
             Route::post('berkas-saya/laporan/{laporan}/ulang', [BerkasController::class, 'ulang'])->name('saya.ulang');
             Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
             Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
+            Route::get($role === 'bem' ? 'ormawa' : 'lembaga', [PantauController::class, 'lembaga'])->name('lembaga.index');
         });
 }
 

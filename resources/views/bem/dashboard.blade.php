@@ -108,7 +108,7 @@
         <x-ui.card class="col-span-7">
             <div class="mb-4 flex items-center justify-between">
                 <h2 class="text-base font-semibold">Progres per Ormawa</h2>
-                <a href="{{ url($role.'/ormawa') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
+                <a href="{{ url($role === 'dpm' ? 'dpm/lembaga' : 'bem/ormawa') }}" class="text-sm font-semibold text-hijau hover:underline">Lihat semua</a>
             </div>
             <ul class="space-y-4">
                 @forelse ($per_ormawa as $o)
