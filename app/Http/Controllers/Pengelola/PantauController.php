@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Models\Proker;
 use App\Models\Folder;
 use Illuminate\Support\Carbon;
+use App\Services\LaporanPantau;
 
 // BEM dan DPM memantau lembaga lain. BEM: HIMA dan UKM. DPM: HIMA, UKM, dan BEM.
 class PantauController extends Controller
@@ -135,6 +136,29 @@ class PantauController extends Controller
             'bulanIni' => $acuan->format('Y-m'),
             'sebelumnya' => $acuan->copy()->subMonth()->format('Y-m'),
             'berikutnya' => $acuan->copy()->addMonth()->format('Y-m'),
+            'role' => $request->user()->peran,
+        ]);
+    }
+        public function laporan(Request $request)
+    {
+        $dipantau = $this->dipantau($request);
+
+        $v = $request->validate([
+            'periode' => ['nullable', 'in:bulan,semester,tahun'],
+            'tahun' => ['nullable', 'integer', 'between:2020,2100'],
+            'nomor' => ['nullable', 'integer', 'between:1,12'],
+            'lembaga' => ['nullable', 'integer'],
+        ]);
+
+        return view('pengelola.pantau.laporan', [
+            'd' => LaporanPantau::data(
+                $dipantau,
+                $v['periode'] ?? 'semester',
+                (int) ($v['tahun'] ?? now()->year),
+                isset($v['nomor']) ? (int) $v['nomor'] : null,
+                isset($v['lembaga']) ? (int) $v['lembaga'] : null,
+            ),
+            'lembagaOpsi' => Lembaga::whereIn('jenis_lembaga', $dipantau)->where('status_aktif', true)->orderBy('nama_lembaga')->pluck('nama_lembaga', 'id_lembaga'),
             'role' => $request->user()->peran,
         ]);
     }

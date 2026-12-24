@@ -92,6 +92,7 @@ foreach (['bem', 'dpm'] as $role) {
             Route::get('pantau/proker', [PantauController::class, 'proker'])->name('pantau.proker.index');
             Route::get('pantau/proker/{proker}', [PantauController::class, 'prokerDetail'])->whereNumber('proker')->name('pantau.proker.show');
             Route::get('jadwal', [PantauController::class, 'jadwal'])->name('jadwal.index');
+            Route::get('laporan', [PantauController::class, 'laporan'])->name('laporan.index');
         });
 }
 
