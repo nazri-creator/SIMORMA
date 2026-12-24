@@ -9,6 +9,7 @@ use App\Models\Proker;
 use App\Models\Folder;
 use Illuminate\Support\Carbon;
 use App\Services\LaporanPantau;
+use App\Policies\BuktiProkerPolicy;
 
 // BEM dan DPM memantau lembaga lain. BEM: HIMA dan UKM. DPM: HIMA, UKM, dan BEM.
 class PantauController extends Controller
@@ -84,6 +85,7 @@ class PantauController extends Controller
         return view('pengelola.pantau.proker-detail', [
             'proker' => $proker,
             'slot' => $proker->slotBukti(),
+            'bisaPeriksa' => in_array($proker->lembaga->jenis_lembaga, BuktiProkerPolicy::PERIKSA[$request->user()->peran] ?? [], true),
             'role' => $request->user()->peran,
         ]);
     }

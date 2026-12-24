@@ -23,6 +23,7 @@ use App\Http\Controllers\ProfilController;
 use App\Http\Middleware\CekRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Pembina\CatatanController;
+use App\Http\Controllers\Pengelola\PeriksaBuktiController;
 
 Route::get('/', fn () => redirect()->route('splash'));
 Route::get('/mulai', [OnboardingController::class, 'splash'])->name('splash');
@@ -123,6 +124,15 @@ foreach (['ormawa', 'bem', 'dpm', 'pembina', 'kemahasiswaan'] as $role) {
         ->middleware(['auth', CekRole::class.':'.$role])
         ->group(function () {
             Route::get('bukti/{bukti}/unduh', [BuktiProkerController::class, 'unduh'])->whereNumber('bukti')->name('bukti.unduh');
+        });
+}
+
+foreach (['bem', 'dpm', 'kemahasiswaan'] as $role) {
+    Route::prefix($role)->name($role.'.')
+        ->middleware(['auth', CekRole::class.':'.$role])
+        ->group(function () {
+            Route::post('bukti/{bukti}/terima', [PeriksaBuktiController::class, 'terima'])->whereNumber('bukti')->name('bukti.terima');
+            Route::post('bukti/{bukti}/tolak', [PeriksaBuktiController::class, 'tolak'])->whereNumber('bukti')->name('bukti.tolak');
         });
 }
 

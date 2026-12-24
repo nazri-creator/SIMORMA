@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use App\Models\Laporan;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use App\Policies\BuktiProkerPolicy;
 
 // Halaman baca-saja untuk Pembina (lembaga binaan) dan Kemahasiswaan (semua lembaga).
 class BinaanController extends Controller
@@ -75,6 +76,7 @@ class BinaanController extends Controller
 
         return view('pembina.proker', [
             'proker' => $proker,
+            'bisaPeriksa' => in_array($proker->lembaga->jenis_lembaga, BuktiProkerPolicy::PERIKSA[$request->user()->peran] ?? [], true),
             'lembagaOpsi' => $boleh,
             'opsiStatus' => Proker::STATUS,
             'role' => $request->user()->peran,
