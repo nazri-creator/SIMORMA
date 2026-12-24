@@ -43,4 +43,23 @@ class NamaBerkas
 
         return $file->storeAs($dir, $nama);
     }
+        // Draf disimpan dengan nama acak; nama resmi dibuat saat dikirim.
+    public static function simpanDraf(UploadedFile $file, Folder $folder): string
+    {
+        return $file->storeAs("berkas/{$folder->id_folder}/draf", Str::random(24).'.'.self::ekstensi($file));
+    }
+        // Memindahkan draf menjadi berkas resmi dengan nama otomatis.
+    public static function pindahkan(string $dari, Folder $folder, Lembaga $lembaga, int $urut): string
+    {
+        $ekstensi = strtolower(pathinfo($dari, PATHINFO_EXTENSION));
+        $dir = "berkas/{$folder->id_folder}";
+
+        do {
+            $nama = self::bangun($folder, $lembaga, $ekstensi, $urut++);
+        } while (Storage::exists("{$dir}/{$nama}"));
+
+        Storage::move($dari, "{$dir}/{$nama}");
+
+        return "{$dir}/{$nama}";
+    }
 }

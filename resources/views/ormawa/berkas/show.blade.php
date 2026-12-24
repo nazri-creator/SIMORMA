@@ -53,9 +53,30 @@
                         </p>
                     @endif
                     <x-ui.tombol type="submit" ikon="upload" class="mt-4">Upload Berkas</x-ui.tombol>
+                    <button type="submit" name="aksi" value="draf" class="mt-4 ml-2 rounded-xl border border-garis px-4 py-2 text-sm font-medium hover:bg-mint/40">Simpan sebagai Draf</button>
                 </form>
             </x-ui.card>
-
+            @if ($draf->isNotEmpty())
+                <x-ui.card>
+                    <h2 class="text-base font-semibold">Draf (belum dikirim)</h2>
+                    <ul class="mt-2 divide-y divide-garis/60">
+                        @foreach ($draf as $d)
+                            <li class="flex items-center justify-between gap-3 py-3">
+                                <span class="min-w-0 flex-1 truncate text-sm">{{ $d->nama_file_asli }}</span>
+                                <form method="POST" action="{{ route($berkas . '.draf.hapus', $d) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="text-sm text-merah">Hapus</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <form method="POST" action="{{ route($berkas . '.draf.kirim', $folder) }}" class="mt-4">
+                        @csrf
+                        <x-ui.tombol type="submit" ikon="upload">Kirim Semua Draf</x-ui.tombol>
+                    </form>
+                </x-ui.card>
+            @endif
             <x-ui.card>
                 <h2 class="text-base font-semibold">File Terunggah</h2>
                 <ul class="mt-2 divide-y divide-garis/60">

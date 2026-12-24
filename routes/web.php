@@ -62,6 +62,8 @@ Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class.':o
     Route::post('berkas/{folder}', [BerkasController::class, 'store'])->name('berkas.store');
     Route::get('berkas/laporan/{laporan}', [BerkasController::class, 'unduh'])->name('berkas.unduh');
     Route::post('berkas/laporan/{laporan}/ulang', [BerkasController::class, 'ulang'])->name('berkas.ulang');
+    Route::post('berkas/{folder}/draf/kirim', [BerkasController::class, 'kirimDraf'])->whereNumber('folder')->name('berkas.draf.kirim');
+    Route::delete('berkas/draf/{draf}', [BerkasController::class, 'hapusDraf'])->whereNumber('draf')->name('berkas.draf.hapus');
     Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
     Route::post('notifikasi/baca', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca');
 });
@@ -85,6 +87,8 @@ foreach (['bem', 'dpm'] as $role) {
             Route::post('berkas-saya/{folder}', [BerkasController::class, 'store'])->whereNumber('folder')->name('saya.store');
             Route::get('berkas-saya/laporan/{laporan}', [BerkasController::class, 'unduh'])->name('saya.unduh');
             Route::post('berkas-saya/laporan/{laporan}/ulang', [BerkasController::class, 'ulang'])->name('saya.ulang');
+            Route::post('berkas-saya/{folder}/draf/kirim', [BerkasController::class, 'kirimDraf'])->whereNumber('folder')->name('saya.draf.kirim');
+            Route::delete('berkas-saya/draf/{draf}', [BerkasController::class, 'hapusDraf'])->whereNumber('draf')->name('saya.draf.hapus');
             Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
             Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
             Route::get($role === 'bem' ? 'ormawa' : 'lembaga', [PantauController::class, 'lembaga'])->name('lembaga.index');

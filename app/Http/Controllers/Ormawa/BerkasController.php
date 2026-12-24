@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use App\Models\DrafBerkas;
 
 class BerkasController extends Controller
 {
@@ -69,6 +70,9 @@ class BerkasController extends Controller
         return view('ormawa.berkas.show', [
             'folder' => $folder,
             'laporan' => $laporan,
+            'draf' => DrafBerkas::where('id_folder', $folder->id_folder)
+                ->where('id_lembaga', $request->user()->id_lembaga)
+                ->latest()->get(),
             'status' => $folder->statusLembaga(),
         ]);
     }
@@ -87,6 +91,10 @@ class BerkasController extends Controller
             'berkas.*.max' => 'Ukuran tiap berkas maksimal 10 MB.',
             'berkas.*.mimes' => 'Format berkas harus PDF atau DOCX.',
         ]);
+
+        if ($request->input('aksi') === 'draf') {
+        return $this->simpanDraf($request, $folder);
+        }
 
         $pengguna = $request->user();
         $terlambat = $folder->batas_pengumpulan->copy()->endOfDay()->isPast();
@@ -170,5 +178,84 @@ class BerkasController extends Controller
         Gate::authorize('view', $laporan);
 
         return Storage::download($laporan->nama_file_server, basename($laporan->nama_file_server));
+    }
+
+        private function simpanDraf(Request $request, Folder $folder)
+    {
+        $pengguna = $request->user();
+
+        foreach ($request->file('berkas') as $file) {
+            $ukuran = $file->getSize();
+            $path = NamaBerkas::simpanDraf($file, $folder);
+
+            DrafBerkas::create([
+                'id_folder' => $folder->id_folder,
+                'id_lembaga' => $pengguna->id_lembaga,
+                'id_pengguna' => $pengguna->id_pengguna,
+                'nama_pengunggah' => $pengguna->nama_pengguna,
+                'nama_file_asli' => $file->getClientOriginalName(),
+                'nama_file_server' => $path,
+                'jenis_file' => pathinfo($path, PATHINFO_EXTENSION),
+                'ukuran_file' => $ukuran,
+            ]);
+        }
+
+        LogAktivitas::catat('draf', 'berkas', $folder->id_folder, "Menyimpan draf berkas di folder {$folder->nama_folder}");
+
+        return back()->with('sukses', count($request->file('berkas')).' berkas disimpan sebagai draf. Belum dikirim ke pemeriksa.');
+    }
+        // Mengirim semua draf lembaga di folder ini menjadi berkas berstatus Menunggu.
+    public function kirimDraf(Request $request, Folder $folder)
+    {
+        Gate::authorize('view', $folder);
+
+        $pengguna = $request->user();
+        $draf = DrafBerkas::where('id_folder', $folder->id_folder)
+            ->where('id_lembaga', $pengguna->id_lembaga)
+            ->oldest()->get();
+
+        if ($draf->isEmpty()) {
+            return back()->with('galat', 'Tidak ada draf untuk dikirim.');
+        }
+
+        $terlambat = $folder->batas_pengumpulan->copy()->endOfDay()->isPast();
+        $lembaga = $pengguna->lembaga;
+        $urut = Laporan::withTrashed()
+            ->where('id_folder', $folder->id_folder)
+            ->where('id_lembaga', $pengguna->id_lembaga)
+            ->count() + 1;
+
+        foreach ($draf as $d) {
+            $path = NamaBerkas::pindahkan($d->nama_file_server, $folder, $lembaga, $urut++);
+
+            Laporan::create([
+                'id_folder' => $folder->id_folder,
+                'id_lembaga' => $pengguna->id_lembaga,
+                'id_pengguna' => $d->id_pengguna,
+                'nama_pengunggah' => $d->nama_pengunggah,
+                'nama_file_asli' => $d->nama_file_asli,
+                'nama_file_server' => $path,
+                'jenis_file' => pathinfo($path, PATHINFO_EXTENSION),
+                'ukuran_file' => $d->ukuran_file,
+                'status_unggah' => $terlambat ? 'terlambat' : 'sudah_masuk',
+                'tanggal_unggah_pertama' => now(),
+            ]);
+
+            $d->delete();
+        }
+
+        LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengirim {$draf->count()} draf ke folder {$folder->nama_folder}");
+
+        return back()->with('sukses', $draf->count().' draf dikirim. Menunggu pemeriksaan.');
+    }
+
+    public function hapusDraf(Request $request, DrafBerkas $draf)
+    {
+        abort_unless((int) $draf->id_lembaga === (int) $request->user()->id_lembaga, 403);
+
+        Storage::delete($draf->nama_file_server);
+        $draf->delete();
+
+        return back()->with('sukses', 'Draf dihapus.');
     }
 }
