@@ -76,7 +76,6 @@ class BinaanController extends Controller
 
         return view('pembina.proker', [
             'proker' => $proker,
-            'bisaPeriksa' => in_array($proker->lembaga->jenis_lembaga, BuktiProkerPolicy::PERIKSA[$request->user()->peran] ?? [], true),
             'lembagaOpsi' => $boleh,
             'opsiStatus' => Proker::STATUS,
             'role' => $request->user()->peran,
@@ -89,6 +88,7 @@ class BinaanController extends Controller
 
         return view('pembina.proker-detail', [
             'proker' => $proker->load(['lembaga', 'catatan' => fn ($q) => $q->latest()->with('pengguna')]),
+            'bisaPeriksa' => in_array($proker->lembaga->jenis_lembaga, BuktiProkerPolicy::PERIKSA[$request->user()->peran] ?? [], true),
             'slot' => $proker->slotBukti(),
             'role' => $request->user()->peran,
         ]);
@@ -103,7 +103,7 @@ class BinaanController extends Controller
             'status' => ['nullable', 'in:menunggu,diterima,ditolak'],
         ]);
 
-        Laporan::with(['lembaga', 'folder', 'catatan' => fn ($q) => $q->latest()->with('pengguna')])
+        $laporan = Laporan::with(['lembaga', 'folder', 'catatan' => fn ($q) => $q->latest()->with('pengguna')])
             ->whereIn('id_lembaga', $boleh->keys())
             ->when($v['q'] ?? null, fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('nama_file_server', 'like', "%{$s}%")
