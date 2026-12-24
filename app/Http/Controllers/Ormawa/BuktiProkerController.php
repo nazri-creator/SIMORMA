@@ -8,6 +8,8 @@ use App\Models\Proker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use App\Models\BuktiProker;
+use Illuminate\Support\Facades\Storage;
 
 class BuktiProkerController extends Controller
 {
@@ -44,5 +46,12 @@ class BuktiProkerController extends Controller
         LogAktivitas::catat('unggah', 'berkas', $proker->id_proker, "Mengunggah bukti proker {$proker->judul_proker}");
 
         return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan BEM.');
+    }
+    
+        public function unduh(BuktiProker $bukti)
+    {
+        Gate::authorize('view', $bukti);
+
+        return Storage::download($bukti->nama_file_server, $bukti->nama_file_asli);
     }
 }

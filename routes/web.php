@@ -118,6 +118,14 @@ Route::prefix('kemahasiswaan')->name('kemahasiswaan.')
         Route::post('proker/{proker}/catatan', [CatatanController::class, 'proker'])->whereNumber('proker')->name('proker.catatan');
     });
 
+foreach (['ormawa', 'bem', 'dpm', 'pembina', 'kemahasiswaan'] as $role) {
+    Route::prefix($role)->name($role.'.')
+        ->middleware(['auth', CekRole::class.':'.$role])
+        ->group(function () {
+            Route::get('bukti/{bukti}/unduh', [BuktiProkerController::class, 'unduh'])->whereNumber('bukti')->name('bukti.unduh');
+        });
+}
+
 // Satu grup per role. Halaman yang belum dibuat otomatis memakai halaman sementara.
 foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role) {
     Route::prefix($role)->name($role.'.')
