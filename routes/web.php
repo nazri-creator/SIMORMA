@@ -22,6 +22,7 @@ use App\Http\Controllers\PlaceholderController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Middleware\CekRole;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Pembina\CatatanController;
 
 Route::get('/', fn () => redirect()->route('splash'));
 Route::get('/mulai', [OnboardingController::class, 'splash'])->name('splash');
@@ -95,6 +96,12 @@ foreach (['bem', 'dpm'] as $role) {
 }
 
 foreach (['pembina', 'kemahasiswaan'] as $role) {
+    Route::prefix('kemahasiswaan')->name('kemahasiswaan.')
+    ->middleware(['auth', CekRole::class . ':kemahasiswaan'])
+    ->group(function () {
+        Route::post('berkas/laporan/{laporan}/catatan', [CatatanController::class, 'laporan'])->whereNumber('laporan')->name('berkas.catatan');
+        Route::post('proker/{proker}/catatan', [CatatanController::class, 'proker'])->whereNumber('proker')->name('proker.catatan');
+    });
     Route::prefix($role)->name($role.'.')
         ->middleware(['auth', CekRole::class.':'.$role])
         ->group(function () {

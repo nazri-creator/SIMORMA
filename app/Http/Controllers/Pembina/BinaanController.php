@@ -86,7 +86,7 @@ class BinaanController extends Controller
         abort_unless($this->lembagaBoleh($request)->whereKey($proker->id_lembaga)->exists(), 403);
 
         return view('pembina.proker-detail', [
-            'proker' => $proker->load('lembaga'),
+            'proker' => $proker->load(['lembaga', 'catatan' => fn ($q) => $q->latest()->with('pengguna')]),
             'slot' => $proker->slotBukti(),
             'role' => $request->user()->peran,
         ]);
@@ -101,7 +101,7 @@ class BinaanController extends Controller
             'status' => ['nullable', 'in:menunggu,diterima,ditolak'],
         ]);
 
-        $laporan = Laporan::with(['lembaga', 'folder'])
+        Laporan::with(['lembaga', 'folder', 'catatan' => fn ($q) => $q->latest()->with('pengguna')])
             ->whereIn('id_lembaga', $boleh->keys())
             ->when($v['q'] ?? null, fn ($q, $s) => $q->where(fn ($w) => $w
                 ->where('nama_file_server', 'like', "%{$s}%")
