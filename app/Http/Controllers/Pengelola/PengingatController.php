@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pengelola;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PengingatMail;
 use App\Models\Folder;
 use App\Models\LogAktivitas;
 use App\Models\Notifikasi;
@@ -10,6 +11,7 @@ use App\Models\Pengguna;
 use App\Models\Pengumuman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 // BEM dan DPM mengirim pengingat ke lembaga yang belum mengumpulkan di folder mereka.
@@ -61,7 +63,7 @@ class PengingatController extends Controller
             return back()->withInput()->with('galat', 'Lembaga yang dipilih sudah mengumpulkan atau bukan tujuan folder ini.');
         }
 
-        DB::transaction(function () use ($data, $folder, $pengguna, $idTujuan, $request) {
+        $pengumuman = DB::transaction(function () use ($data, $folder, $pengguna, $idTujuan, $request) {
             $pengumuman = Pengumuman::create([
                 'id_pengirim' => $pengguna->id_pengguna,
                 'id_folder' => $folder->id_folder,
@@ -88,10 +90,17 @@ class PengingatController extends Controller
             Notifikasi::insert($baris);
 
             LogAktivitas::catat('kirim', 'pengumuman', $pengumuman->id_pengumuman, "Mengirim pengingat folder {$folder->nama_folder} ke ".count($idTujuan).' lembaga');
+
+            return $pengumuman;
         });
 
+        $gagal = $request->boolean('kirim_email')
+            ? $this->kirimEmail($pengumuman, $folder, $idTujuan, $pengguna)
+            : 0;
+
         return redirect()->route($pengguna->peran.'.pengingat.create', ['folder' => $folder->id_folder])
-            ->with('sukses', 'Pengingat dikirim ke '.count($idTujuan).' lembaga.');
+            ->with('sukses', 'Pengingat dikirim ke '.count($idTujuan).' lembaga.'
+                .($gagal ? " {$gagal} email gagal terkirim." : ''));
     }
 
     // Lembaga tujuan yang belum punya satu pun berkas di folder ini.
@@ -101,5 +110,31 @@ class PengingatController extends Controller
             ->whereDoesntHave('laporan', fn ($l) => $l->where('id_folder', $folder->id_folder))
             ->orderBy('nama_lembaga')
             ->get();
+    }
+
+    // Mengirim email ke tiap akun aktif lembaga tujuan. Mengembalikan jumlah email yang gagal.
+    private function kirimEmail(Pengumuman $pengumuman, Folder $folder, array $idTujuan, Pengguna $pengirim): int
+    {
+        $gagal = 0;
+        $akun = Pengguna::whereIn('id_lembaga', $idTujuan)->where('status_aktif', true)->get();
+
+        foreach ($akun as $a) {
+            try {
+                Mail::to($a->email)->send(new PengingatMail(
+                    $pengumuman->judul,
+                    $pengumuman->isi,
+                    $folder->nama_folder,
+                    $folder->batas_pengumpulan->locale('id')->translatedFormat('j F Y'),
+                    $a->nama_lembaga,
+                    $pengirim->nama_lembaga,
+                    url('/'),
+                ));
+            } catch (\Throwable $e) {
+                report($e);
+                $gagal++;
+            }
+        }
+
+        return $gagal;
     }
 }

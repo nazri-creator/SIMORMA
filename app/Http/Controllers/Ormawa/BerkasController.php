@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Ormawa;
 
 use App\Http\Controllers\Controller;
+use App\Models\DrafBerkas;
 use App\Models\Folder;
 use App\Models\Laporan;
 use App\Models\LogAktivitas;
@@ -12,7 +13,6 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use App\Models\DrafBerkas;
 
 class BerkasController extends Controller
 {
@@ -39,7 +39,7 @@ class BerkasController extends Controller
 
         $sorotan = Folder::untukLembaga($id)
             ->whereDate('batas_pengumpulan', '>=', today())
-            ->whereDoesntHave('laporan', fn($l) => $l->where('id_lembaga', $id))
+            ->whereDoesntHave('laporan', fn ($l) => $l->where('id_lembaga', $id))
             ->orderBy('batas_pengumpulan')
             ->first()?->sorotan();
 
@@ -49,7 +49,7 @@ class BerkasController extends Controller
             'periode' => $periode,
             'acuan' => $acuan,
             'labelPeriode' => match ($periode) {
-                'minggu' => $mulai->locale('id')->translatedFormat('d M') . ' – ' . $akhir->locale('id')->translatedFormat('d M Y'),
+                'minggu' => $mulai->locale('id')->translatedFormat('d M').' – '.$akhir->locale('id')->translatedFormat('d M Y'),
                 'bulan' => $mulai->locale('id')->translatedFormat('F Y'),
                 'tahun' => (string) $mulai->year,
             },
@@ -93,7 +93,7 @@ class BerkasController extends Controller
         ]);
 
         if ($request->input('aksi') === 'draf') {
-        return $this->simpanDraf($request, $folder);
+            return $this->simpanDraf($request, $folder);
         }
 
         $pengguna = $request->user();
@@ -124,7 +124,7 @@ class BerkasController extends Controller
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengunggah berkas ke folder {$folder->nama_folder}");
 
-        return back()->with('sukses', count($request->file('berkas')) . ' berkas diunggah. Menunggu pemeriksaan BEM.');
+        return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan BEM.');
     }
 
     // Mengganti file yang ditolak; tanggal unggah pertama dan status tepat waktu/terlambat tetap.
@@ -180,7 +180,7 @@ class BerkasController extends Controller
         return Storage::download($laporan->nama_file_server, basename($laporan->nama_file_server));
     }
 
-        private function simpanDraf(Request $request, Folder $folder)
+    private function simpanDraf(Request $request, Folder $folder)
     {
         $pengguna = $request->user();
 
@@ -204,7 +204,8 @@ class BerkasController extends Controller
 
         return back()->with('sukses', count($request->file('berkas')).' berkas disimpan sebagai draf. Belum dikirim ke pemeriksa.');
     }
-        // Mengirim semua draf lembaga di folder ini menjadi berkas berstatus Menunggu.
+
+    // Mengirim semua draf lembaga di folder ini menjadi berkas berstatus Menunggu.
     public function kirimDraf(Request $request, Folder $folder)
     {
         Gate::authorize('view', $folder);
