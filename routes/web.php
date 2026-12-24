@@ -96,12 +96,6 @@ foreach (['bem', 'dpm'] as $role) {
 }
 
 foreach (['pembina', 'kemahasiswaan'] as $role) {
-    Route::prefix('kemahasiswaan')->name('kemahasiswaan.')
-    ->middleware(['auth', CekRole::class . ':kemahasiswaan'])
-    ->group(function () {
-        Route::post('berkas/laporan/{laporan}/catatan', [CatatanController::class, 'laporan'])->whereNumber('laporan')->name('berkas.catatan');
-        Route::post('proker/{proker}/catatan', [CatatanController::class, 'proker'])->whereNumber('proker')->name('proker.catatan');
-    });
     Route::prefix($role)->name($role.'.')
         ->middleware(['auth', CekRole::class.':'.$role])
         ->group(function () {
@@ -112,6 +106,13 @@ foreach (['pembina', 'kemahasiswaan'] as $role) {
             Route::get('berkas/laporan/{laporan}/unduh', [BinaanController::class, 'unduh'])->name('berkas.unduh');
         });
 }
+
+Route::prefix('kemahasiswaan')->name('kemahasiswaan.')
+    ->middleware(['auth', CekRole::class.':kemahasiswaan'])
+    ->group(function () {
+        Route::post('berkas/laporan/{laporan}/catatan', [CatatanController::class, 'laporan'])->whereNumber('laporan')->name('berkas.catatan');
+        Route::post('proker/{proker}/catatan', [CatatanController::class, 'proker'])->whereNumber('proker')->name('proker.catatan');
+    });
 
 // Satu grup per role. Halaman yang belum dibuat otomatis memakai halaman sementara.
 foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role) {
