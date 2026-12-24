@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Lembaga;
 use Illuminate\Http\Request;
 use App\Models\Proker;
+use App\Models\Folder;
+use Illuminate\Support\Carbon;
 
 // BEM dan DPM memantau lembaga lain. BEM: HIMA dan UKM. DPM: HIMA, UKM, dan BEM.
 class PantauController extends Controller
@@ -81,6 +83,58 @@ class PantauController extends Controller
         return view('pengelola.pantau.proker-detail', [
             'proker' => $proker,
             'slot' => $proker->slotBukti(),
+            'role' => $request->user()->peran,
+        ]);
+    }
+        public function jadwal(Request $request)
+    {
+        $request->validate(['bulan' => ['nullable', 'date_format:Y-m']]);
+
+        $acuan = $request->bulan
+            ? Carbon::createFromFormat('Y-m', $request->bulan)->startOfMonth()
+            : now()->startOfMonth();
+        $rentang = [$acuan->toDateString(), $acuan->copy()->endOfMonth()->toDateString()];
+        $idLembaga = $request->user()->id_lembaga;
+
+        // Folder yang dibuat lembaga ini.
+        $dibuat = Folder::whereHas('pembuat', fn ($p) => $p->where('id_lembaga', $idLembaga))
+            ->withCount('tujuan')
+            ->whereBetween('batas_pengumpulan', $rentang)
+            ->get()
+            ->map(fn ($f) => [
+                'tipe' => 'dibuat',
+                'id_folder' => $f->id_folder,
+                'tanggal' => $f->batas_pengumpulan,
+                'judul' => $f->nama_folder,
+                'jenis' => $f->jenis_berkas,
+                'ringkas' => $f->laporan()->distinct()->count('id_lembaga').' dari '.$f->tujuan_count.' lembaga sudah kumpul',
+                'status' => $f->batas_pengumpulan->copy()->endOfDay()->isPast() ? 'selesai' : 'berjalan',
+            ]);
+
+        // Folder yang ditujukan kepada lembaga ini.
+        $untukSaya = Folder::untukLembaga($idLembaga)
+            ->whereBetween('batas_pengumpulan', $rentang)
+            ->get()
+            ->map(fn ($f) => [
+                'tipe' => 'untuk_saya',
+                'id_folder' => $f->id_folder,
+                'tanggal' => $f->batas_pengumpulan,
+                'judul' => $f->nama_folder,
+                'jenis' => $f->jenis_berkas,
+                'ringkas' => 'Perlu diunggah oleh lembaga Anda',
+                'status' => $f->statusLembaga(),
+            ]);
+
+        $acara = $dibuat->concat($untukSaya)
+            ->sortBy(fn ($a) => $a['tanggal']->timestamp)
+            ->groupBy(fn ($a) => $a['tanggal']->toDateString());
+
+        return view('pengelola.pantau.jadwal', [
+            'acara' => $acara,
+            'bulanLabel' => $acuan->locale('id')->translatedFormat('F Y'),
+            'bulanIni' => $acuan->format('Y-m'),
+            'sebelumnya' => $acuan->copy()->subMonth()->format('Y-m'),
+            'berikutnya' => $acuan->copy()->addMonth()->format('Y-m'),
             'role' => $request->user()->peran,
         ]);
     }
