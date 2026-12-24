@@ -89,6 +89,8 @@ foreach (['bem', 'dpm'] as $role) {
             Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
             Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
             Route::get($role === 'bem' ? 'ormawa' : 'lembaga', [PantauController::class, 'lembaga'])->name('lembaga.index');
+            Route::get('pantau/proker', [PantauController::class, 'proker'])->name('pantau.proker.index');
+            Route::get('pantau/proker/{proker}', [PantauController::class, 'prokerDetail'])->whereNumber('proker')->name('pantau.proker.show');
         });
 }
 
