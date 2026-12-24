@@ -101,6 +101,8 @@ foreach (['pembina', 'kemahasiswaan'] as $role) {
             Route::get('lembaga', [BinaanController::class, 'lembaga'])->name('lembaga.index');
             Route::get('proker', [BinaanController::class, 'proker'])->name('proker.index');
             Route::get('proker/{proker}', [BinaanController::class, 'prokerDetail'])->whereNumber('proker')->name('proker.show');
+            Route::get('berkas', [BinaanController::class, 'berkas'])->name('berkas.index');
+            Route::get('berkas/laporan/{laporan}/unduh', [BinaanController::class, 'unduh'])->name('berkas.unduh');
         });
 }
 

@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Lembaga;
 use App\Models\Proker;
 use Illuminate\Http\Request;
+use App\Models\Laporan;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 // Halaman baca-saja untuk Pembina (lembaga binaan) dan Kemahasiswaan (semua lembaga).
 class BinaanController extends Controller
@@ -87,5 +90,40 @@ class BinaanController extends Controller
             'slot' => $proker->slotBukti(),
             'role' => $request->user()->peran,
         ]);
+    }
+        public function berkas(Request $request)
+    {
+        $boleh = $this->lembagaBoleh($request)->orderBy('nama_lembaga')->pluck('nama_lembaga', 'id_lembaga');
+
+        $v = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'lembaga' => ['nullable', 'integer'],
+            'status' => ['nullable', 'in:menunggu,diterima,ditolak'],
+        ]);
+
+        $laporan = Laporan::with(['lembaga', 'folder'])
+            ->whereIn('id_lembaga', $boleh->keys())
+            ->when($v['q'] ?? null, fn ($q, $s) => $q->where(fn ($w) => $w
+                ->where('nama_file_server', 'like', "%{$s}%")
+                ->orWhereHas('folder', fn ($f) => $f->where('nama_folder', 'like', "%{$s}%"))))
+            ->when($v['lembaga'] ?? null, fn ($q, $id) => $q->where('id_lembaga', $id))
+            ->when($v['status'] ?? null, fn ($q, $st) => $q->where('status_verifikasi', $st))
+            ->orderByDesc('tanggal_unggah_pertama')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('pembina.berkas', [
+            'laporan' => $laporan,
+            'lembagaOpsi' => $boleh,
+            'opsiStatus' => ['menunggu', 'diterima', 'ditolak'],
+            'role' => $request->user()->peran,
+        ]);
+    }
+
+    public function unduh(Laporan $laporan)
+    {
+        Gate::authorize('view', $laporan);
+
+        return Storage::download($laporan->nama_file_server, basename($laporan->nama_file_server));
     }
 }
