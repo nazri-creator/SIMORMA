@@ -49,7 +49,7 @@ class BinaanController extends Controller
 
         return view('pembina.lembaga', [
             'lembaga' => $lembaga,
-            'jenisFilter' => $v['jenis'] ?? null,
+            'jenisFilter' => ['BEM', 'DPM', 'HIMA', 'UKM'],
             'role' => $request->user()->peran,
         ]);
     }
@@ -61,7 +61,7 @@ class BinaanController extends Controller
         $v = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'lembaga' => ['nullable', 'integer'],
-            'status' => ['nullable', 'in:' . implode(',', self::STATUS_PROKER)],
+            'status' => ['nullable', 'in:' . implode(',', array_keys(Proker::STATUS))],
         ]);
 
         $proker = Proker::with('lembaga')->withCount('bukti')
@@ -76,7 +76,7 @@ class BinaanController extends Controller
         return view('pembina.proker', [
             'proker' => $proker,
             'lembagaOpsi' => $boleh,
-            'opsiStatus' => self::STATUS_PROKER,
+            'opsiStatus' => Proker::STATUS,
             'role' => $request->user()->peran,
         ]);
     }
