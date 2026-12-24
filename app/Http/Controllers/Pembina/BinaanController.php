@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Controllers\Pembina;
+
+use App\Http\Controllers\Controller;
+use App\Models\Lembaga;
+use App\Models\Proker;
+use Illuminate\Http\Request;
+
+// Halaman baca-saja untuk Pembina (lembaga binaan) dan Kemahasiswaan (semua lembaga).
+class BinaanController extends Controller
+{
+    private const STATUS_PROKER = ['draft', 'berjalan', 'menunggu', 'macet', 'selesai'];
+
+    // Lembaga yang boleh dilihat oleh pengguna ini.
+    private function lembagaBoleh(Request $request)
+    {
+        $q = Lembaga::where('status_aktif', true);
+
+        if ($request->user()->peran === 'pembina') {
+            $q->whereIn('id_lembaga', $request->user()->lembagaBinaan()->pluck('lembaga.id_lembaga'));
+        }
+
+        return $q;
+    }
+
+    public function lembaga(Request $request)
+    {
+        $v = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'jenis' => ['nullable', 'in:BEM,DPM,HIMA,UKM'],
+        ]);
+
+        $lembaga = $this->lembagaBoleh($request)
+            ->when($v['q'] ?? null, fn ($q, $s) => $q->where('nama_lembaga', 'like', "%{$s}%"))
+            ->when($v['jenis'] ?? null, fn ($q, $j) => $q->where('jenis_lembaga', $j))
+            ->withCount([
+                'proker',
+                'laporan',
+                'laporan as menunggu_count' => fn ($q) => $q->where('status_verifikasi', 'menunggu'),
+            ])
+            ->withAvg('proker', 'persentase')
+            ->orderBy('nama_lembaga')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('pembina.lembaga', [
+            'lembaga' => $lembaga,
+            'jenisFilter' => $v['jenis'] ?? null,
+            'role' => $request->user()->peran,
+        ]);
+    }
+
+    public function proker(Request $request)
+    {
+        $boleh = $this->lembagaBoleh($request)->orderBy('nama_lembaga')->pluck('nama_lembaga', 'id_lembaga');
+
+        $v = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'lembaga' => ['nullable', 'integer'],
+            'status' => ['nullable', 'in:' . implode(',', self::STATUS_PROKER)],
+        ]);
+
+        $proker = Proker::with('lembaga')->withCount('bukti')
+            ->whereIn('id_lembaga', $boleh->keys())
+            ->when($v['q'] ?? null, fn ($q, $s) => $q->where('judul_proker', 'like', "%{$s}%"))
+            ->when($v['lembaga'] ?? null, fn ($q, $id) => $q->where('id_lembaga', $id))
+            ->when($v['status'] ?? null, fn ($q, $st) => $q->where('status', $st))
+            ->orderByDesc('tanggal_pelaksanaan')
+            ->paginate(9)
+            ->withQueryString();
+
+        return view('pembina.proker', [
+            'proker' => $proker,
+            'lembagaOpsi' => $boleh,
+            'opsiStatus' => self::STATUS_PROKER,
+            'role' => $request->user()->peran,
+        ]);
+    }
+
+    public function prokerDetail(Request $request, Proker $proker)
+    {
+        abort_unless($this->lembagaBoleh($request)->whereKey($proker->id_lembaga)->exists(), 403);
+
+        return view('pembina.proker-detail', [
+            'proker' => $proker->load('lembaga'),
+            'slot' => $proker->slotBukti(),
+            'role' => $request->user()->peran,
+        ]);
+    }
+}

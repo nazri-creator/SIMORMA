@@ -21,6 +21,7 @@ use App\Http\Controllers\Pengelola\FolderController;
 use App\Http\Controllers\Pengelola\PeriksaController;
 use App\Http\Controllers\Pengelola\PengingatController;
 use App\Http\Controllers\Pengelola\PantauController;
+use App\Http\Controllers\Pembina\BinaanController;
 
 
 
@@ -93,6 +94,16 @@ foreach (['bem', 'dpm'] as $role) {
             Route::get('pantau/proker/{proker}', [PantauController::class, 'prokerDetail'])->whereNumber('proker')->name('pantau.proker.show');
             Route::get('jadwal', [PantauController::class, 'jadwal'])->name('jadwal.index');
             Route::get('laporan', [PantauController::class, 'laporan'])->name('laporan.index');
+        });
+}
+
+    foreach (['pembina', 'kemahasiswaan'] as $role) {
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
+        ->group(function () {
+            Route::get('lembaga', [BinaanController::class, 'lembaga'])->name('lembaga.index');
+            Route::get('proker', [BinaanController::class, 'proker'])->name('proker.index');
+            Route::get('proker/{proker}', [BinaanController::class, 'prokerDetail'])->whereNumber('proker')->name('proker.show');
         });
 }
 
