@@ -19,12 +19,20 @@ class PeriksaController extends Controller
     public function folder(Request $request, Folder $folder)
     {
         $folder->load('pembuat');
-        abort_unless((int) $folder->pembuat->id_lembaga === (int) $request->user()->id_lembaga, 403);
+        $pengguna = $request->user();
+        $pemeriksaDpm = $pengguna->punyaPeran('pembina', 'kemahasiswaan');
 
-        $baris = $folder->tujuan()->orderBy('nama_lembaga')->get()->map(function ($lembaga) use ($folder) {
-            $laporan = Laporan::where('id_folder', $folder->id_folder)
-                ->where('id_lembaga', $lembaga->id_lembaga)
-                ->orderBy('tanggal_unggah_pertama')
+        if ($pemeriksaDpm) {
+            abort_unless(FolderController::bolehBuat($pengguna)
+                && $folder->tujuan()->where('jenis_lembaga', 'DPM')->exists(), 403);
+        } else {
+            abort_unless((int) $folder->pembuat->id_lembaga === (int) $pengguna->id_lembaga, 403);
+        }
+
+        // Pembina dan Kemahasiswaan hanya melihat baris DPM.
+        $baris = $folder->tujuan()
+            ->when($pemeriksaDpm, fn ($q) => $q->where('jenis_lembaga', 'DPM'))
+            ->orderBy('nama_lembaga')
                 ->get();
 
             $status = match (true) {

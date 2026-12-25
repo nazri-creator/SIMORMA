@@ -39,6 +39,12 @@ class LaporanPolicy
         // Yang memeriksa: BEM atau DPM pembuat folder, bukan untuk berkas lembaganya sendiri.
     public function periksa(Pengguna $pengguna, Laporan $laporan): bool
     {
+        // Berkas DPM diperiksa Kemahasiswaan atau pembina DPM.
+        if ($laporan->lembaga?->jenis_lembaga === 'DPM') {
+            return $pengguna->peran === 'kemahasiswaan'
+                || ($pengguna->peran === 'pembina'
+                    && $pengguna->lembagaBinaan()->whereKey($laporan->id_lembaga)->exists());
+        }
         return $pengguna->punyaPeran('bem', 'dpm')
             && $pengguna->id_lembaga !== null
             && (int) $laporan->folder->pembuat->id_lembaga === (int) $pengguna->id_lembaga
