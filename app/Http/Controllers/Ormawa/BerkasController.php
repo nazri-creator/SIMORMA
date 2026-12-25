@@ -256,7 +256,7 @@ class BerkasController extends Controller
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengirim {$draf->count()} draf ke folder {$folder->nama_folder}");
         NotifikasiKemahasiswaan::kirim(
             $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
-            "{$pengguna->nama_lembaga} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
+            "{$pengguna->nama_lembaga} mengirim {$draf->count()} berkas ke folder {$folder->nama_folder}"
                 .($terlambat ? ' setelah batas pengumpulan.' : '.'),
             $pengguna->id_lembaga
         );
