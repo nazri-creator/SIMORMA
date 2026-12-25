@@ -22,24 +22,24 @@ class FolderController extends Controller
     // Jenis lembaga yang boleh dijadikan tujuan folder, per peran pembuat.
     // BEM hanya ke ormawa. DPM ke ormawa dan BEM.
     const TUJUAN = [
-        'bem' => ['HIMA', 'UKM'],
-        'dpm' => ['HIMA', 'UKM', 'BEM'],
+    'bem' => ['HIMA', 'UKM'],
+    'dpm' => ['HIMA', 'UKM', 'BEM', 'DPM'],
+    'pembina' => ['DPM'],
+    'kemahasiswaan' => ['DPM'],
     ];
 
-    public function index(Request $request)
+    // BEM, DPM, Kemahasiswaan, dan pembina yang membina DPM.
+    public static function bolehBuat(Pengguna $pengguna): bool
     {
-        $idLembaga = $request->user()->id_lembaga;
-
-        $folder = Folder::whereHas('pembuat', fn ($p) => $p->where('id_lembaga', $idLembaga))
-            ->withCount(['tujuan', 'laporan'])
-            ->orderByDesc('batas_pengumpulan')
-            ->paginate(10);
-
-        return view('pengelola.folder.index', ['folder' => $folder, 'role' => $request->user()->peran]);
+        if ($pengguna->peran === 'pembina') {
+            return $pengguna->lembagaBinaan()->where('jenis_lembaga', 'DPM')->exists();
+        }
+        return $pengguna->punyaPeran('bem', 'dpm', 'kemahasiswaan');
     }
 
     public function create(Request $request)
     {
+        abort_unless(self::bolehBuat($request->user()), 403);
         $peran = $request->user()->peran;
 
         $lembaga = Lembaga::whereIn('jenis_lembaga', self::TUJUAN[$peran])
@@ -62,7 +62,8 @@ class FolderController extends Controller
 
         $idTujuan = $request->boolean('semua')
             ? Lembaga::whereIn('jenis_lembaga', self::TUJUAN[$pengguna->peran])
-                ->where('status_aktif', true)->pluck('id_lembaga')->all()
+            ->when($pengguna->peran === 'dpm', fn ($q) => $q->where('jenis_lembaga', '!=', 'DPM'))
+            ->where('status_aktif', true)->pluck('id_lembaga')->all()
             : array_map('intval', $data['tujuan']);
 
         $folder = DB::transaction(function () use ($data, $pengguna, $idTujuan) {

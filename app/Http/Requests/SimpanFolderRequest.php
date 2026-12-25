@@ -10,7 +10,7 @@ class SimpanFolderRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->punyaPeran('bem', 'dpm') ?? false;
+       return $this->user() !== null && FolderController::bolehBuat($this->user());
     }
 
     public function rules(): array
