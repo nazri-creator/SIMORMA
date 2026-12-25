@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 class PeriksaController extends Controller
 {
     // Detail folder: tiap lembaga tujuan, berkasnya, dan statusnya.
-    public function folder(Request $request, Folder $folder)
+        public function folder(Request $request, Folder $folder)
     {
         $folder->load('pembuat');
         $pengguna = $request->user();
@@ -40,15 +40,15 @@ class PeriksaController extends Controller
                     ->orderBy('tanggal_unggah_pertama')
                     ->get();
 
-            $status = match (true) {
-                $laporan->isEmpty() => $folder->batas_pengumpulan->copy()->endOfDay()->isPast() ? 'terlambat' : 'belum',
-                $laporan->contains('status_verifikasi', 'ditolak') => 'ditolak',
-                $laporan->contains('status_verifikasi', 'menunggu') => 'menunggu',
-                default => 'diterima',
-            };
+                $status = match (true) {
+                    $laporan->isEmpty() => $folder->batas_pengumpulan->copy()->endOfDay()->isPast() ? 'terlambat' : 'belum',
+                    $laporan->contains('status_verifikasi', 'ditolak') => 'ditolak',
+                    $laporan->contains('status_verifikasi', 'menunggu') => 'menunggu',
+                    default => 'diterima',
+                };
 
-            return ['lembaga' => $lembaga, 'laporan' => $laporan, 'status' => $status];
-        });
+                return ['lembaga' => $lembaga, 'laporan' => $laporan, 'status' => $status];
+            });
 
         return view('pengelola.folder.show', [
             'folder' => $folder,
