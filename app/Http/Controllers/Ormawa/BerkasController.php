@@ -125,13 +125,14 @@ class BerkasController extends Controller
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengunggah berkas ke folder {$folder->nama_folder}");
         $jumlah = count($request->file('berkas'));
-        NotifikasiKemahasiswaan::kirim(
+               NotifikasiKemahasiswaan::kirim(
             $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
             "{$pengguna->nama_lembaga} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
-                .($terlambat ? ' setelah batas pengumpulan.' : '.')
+                .($terlambat ? ' setelah batas pengumpulan.' : '.'),
+            $pengguna->id_lembaga
         );
 
-        return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan BEM.');
+        return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan.');
     }
 
     // Mengganti file yang ditolak; tanggal unggah pertama dan status tepat waktu/terlambat tetap.
@@ -177,7 +178,7 @@ class BerkasController extends Controller
 
         LogAktivitas::catat('unggah', 'berkas', $laporan->id_folder, "Mengunggah ulang {$laporan->nama_file_asli}");
 
-        return back()->with('sukses', 'Berkas diunggah ulang. Menunggu pemeriksaan BEM.');
+        return back()->with('sukses', 'Berkas diunggah ulang. Menunggu pemeriksaan.');
     }
 
     public function unduh(Laporan $laporan)
@@ -254,9 +255,10 @@ class BerkasController extends Controller
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengirim {$draf->count()} draf ke folder {$folder->nama_folder}");
         NotifikasiKemahasiswaan::kirim(
-        $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
-            "{$pengguna->nama_lembaga} mengirim {$draf->count()} berkas ke folder {$folder->nama_folder}"
-                .($terlambat ? ' setelah batas pengumpulan.' : '.')
+            $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
+            "{$pengguna->nama_lembaga} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
+                .($terlambat ? ' setelah batas pengumpulan.' : '.'),
+            $pengguna->id_lembaga
         );
 
         return back()->with('sukses', $draf->count().' draf dikirim. Menunggu pemeriksaan.');

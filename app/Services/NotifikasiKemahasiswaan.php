@@ -8,12 +8,15 @@ use App\Models\Pengguna;
 // Notifikasi ke semua akun Kemahasiswaan (folder baru, berkas masuk, berkas terlambat).
 class NotifikasiKemahasiswaan
 {
-    public static function kirim(string $judul, string $isi): void
+    public static function kirim(string $judul, string $isi, ?int $idLembaga = null): void
     {
         $sekarang = now();
 
-        $baris = Pengguna::where('peran', 'kemahasiswaan')
-            ->where('status_aktif', true)
+        // Kalau pengunggahnya DPM, pembina DPM juga diberi tahu.
+        $baris = Pengguna::where('status_aktif', true)
+            ->where(fn ($q) => $q->where('peran', 'kemahasiswaan')
+                ->when($idLembaga, fn ($q) => $q->orWhere(fn ($p) => $p->where('peran', 'pembina')
+                    ->whereHas('lembagaBinaan', fn ($l) => $l->where('lembaga.id_lembaga', $idLembaga)->where('jenis_lembaga', 'DPM')))))
             ->pluck('id_pengguna')
             ->map(fn ($id) => [
                 'id_pengguna' => $id,
