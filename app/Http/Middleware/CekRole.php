@@ -10,8 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 
 /**
- * Membatasi halaman sesuai role. Sementara membaca role dari session (data contoh);
- * saat database siap, ganti ke $request->user()->role.
+ * Membatasi halaman sesuai peran akun yang login. Akun nonaktif otomatis dikeluarkan.
  */
 class CekRole
 {

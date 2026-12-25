@@ -16,7 +16,6 @@ use App\Services\LaporanPantau;
 // Halaman baca-saja untuk Pembina (lembaga binaan) dan Kemahasiswaan (semua lembaga).
 class BinaanController extends Controller
 {
-    private const STATUS_PROKER = ['draft', 'berjalan', 'menunggu', 'macet', 'selesai'];
 
     // Lembaga yang boleh dilihat oleh pengguna ini.
     private function lembagaBoleh(Request $request)
