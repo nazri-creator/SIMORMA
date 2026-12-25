@@ -25,6 +25,7 @@ return [
             ['jadwal', 'Jadwal', 'calendar'],
             ['pengingat', 'Pengingat', 'bell'],
             ['laporan', 'Laporan', 'chart'],
+            ['notifikasi', 'Notifikasi', 'bell'],
         ],
     ],
     'dpm' => [
@@ -39,19 +40,22 @@ return [
             ['jadwal', 'Jadwal', 'calendar'],
             ['pengingat', 'Pengingat', 'bell'],
             ['laporan', 'Laporan', 'chart'],
+            ['notifikasi', 'Notifikasi', 'bell'],
         ],
     ],
     'pembina' => [
-        'utama' => [
-            ['beranda', 'Beranda', 'house'],
-            ['binaan', 'Binaan', 'buildings'],
-            ['notifikasi', 'Notifikasi', 'bell'],
-            ['profil', 'Profil', 'user'],
-        ],
-        'tambahan' => [
-            ['laporan', 'Laporan', 'chart'],
-        ],
+    'utama' => [
+        ['beranda', 'Beranda', 'house'],
+        ['lembaga', 'Binaan', 'buildings'],
+        ['proker', 'Proker', 'target'],
+        ['berkas', 'Berkas', 'folder'],
+        ['profil', 'Profil', 'user'],
     ],
+    'tambahan' => [
+        ['notifikasi', 'Notifikasi', 'bell'],
+        ['laporan', 'Laporan', 'chart'],
+    ],
+],
     'admin' => [
         'utama' => [
             ['beranda', 'Beranda', 'house'],
@@ -70,11 +74,13 @@ return [
     'kemahasiswaan' => [
         'utama' => [
             ['beranda', 'Beranda', 'house'],
-            ['ormawa', 'Ormawa', 'buildings'],
-            ['notifikasi', 'Notifikasi', 'bell'],
+            ['lembaga', 'Ormawa', 'buildings'],
+            ['proker', 'Proker', 'target'],
+            ['berkas', 'Berkas', 'folder'],
             ['profil', 'Profil', 'user'],
         ],
         'tambahan' => [
+            ['notifikasi', 'Notifikasi', 'bell'],
             ['laporan', 'Laporan', 'chart'],
         ],
     ],

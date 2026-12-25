@@ -70,8 +70,8 @@
                             </td>
                             <td class="px-4 py-3 text-redup">{{ $f->laporan->count() }} file</td>
                             <td class="px-4 py-3"><x-ui.badge :status="$status" /></td>
-                            <td class="px-4 py-3 text-right">
-                                <a href="{{ route($berkas.'.show', $f) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Buka</a>
+                            <td class="px-4 py-3 text-right ">
+                                <a href="{{ route($berkas.'.show', $f) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint bg-green-300">Buka</a>
                             </td>
                         </tr>
                     @empty

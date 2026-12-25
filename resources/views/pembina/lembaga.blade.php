@@ -1,0 +1,1 @@
+@extends('pengelola.pantau.lembaga')

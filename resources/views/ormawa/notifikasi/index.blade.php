@@ -3,9 +3,9 @@
 @section('title', 'Notifikasi')
 
 @section('content')
-    <x-ui.page-header judul="Notifikasi" sub="Jadwal & pengingat dari BEM">
+    <x-ui.page-header judul="Notifikasi" sub="Pengingat dan hasil pemeriksaan">
         @if ($belumDibaca)
-            <form method="POST" action="{{ route('ormawa.notifikasi.baca') }}">
+            <form method="POST" action="{{ route(auth()->user()->peran . '.notifikasi.baca') }}">
                 @csrf
                 <x-ui.tombol type="submit" jenis="garis" ikon="check">Tandai semua dibaca</x-ui.tombol>
             </form>
@@ -35,9 +35,11 @@
                     };
                 @endphp
                 <li class="flex items-center gap-4 py-3">
-                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon :nama="$ikon" class="size-5" /></span>
+                    <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon
+                            :nama="$ikon" class="size-5" /></span>
                     <div class="min-w-0 flex-1">
-                        <p @class(['truncate text-sm', 'font-bold' => ! $n->sudah_dibaca, 'font-semibold' => $n->sudah_dibaca])>{{ $n->judul }}</p>
+                        <p @class(['truncate text-sm', 'font-bold' => !$n->sudah_dibaca, 'font-semibold' => $n->sudah_dibaca])>
+                            {{ $n->judul }}</p>
                         <p class="truncate text-sm text-redup">{{ $n->isi }}</p>
                     </div>
                     <div class="text-right">

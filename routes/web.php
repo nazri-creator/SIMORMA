@@ -93,22 +93,25 @@ foreach (['bem', 'dpm'] as $role) {
             Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
             Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
             Route::get($role === 'bem' ? 'ormawa' : 'lembaga', [PantauController::class, 'lembaga'])->name('lembaga.index');
+            Route::get(($role === 'bem' ? 'ormawa' : 'lembaga').'/{lembaga}', [PantauController::class, 'lembagaDetail'])->whereNumber('lembaga')->name('lembaga.show');
             Route::get('pantau/proker', [PantauController::class, 'proker'])->name('pantau.proker.index');
             Route::get('pantau/proker/{proker}', [PantauController::class, 'prokerDetail'])->whereNumber('proker')->name('pantau.proker.show');
             Route::get('jadwal', [PantauController::class, 'jadwal'])->name('jadwal.index');
             Route::get('laporan', [PantauController::class, 'laporan'])->name('laporan.index');
         });
 }
-
+// pembina/kemahasiswaaan
 foreach (['pembina', 'kemahasiswaan'] as $role) {
     Route::prefix($role)->name($role.'.')
         ->middleware(['auth', CekRole::class.':'.$role])
         ->group(function () {
             Route::get('lembaga', [BinaanController::class, 'lembaga'])->name('lembaga.index');
+            Route::get('lembaga/{lembaga}', [BinaanController::class, 'lembagaDetail'])->whereNumber('lembaga')->name('lembaga.show');
             Route::get('proker', [BinaanController::class, 'proker'])->name('proker.index');
             Route::get('proker/{proker}', [BinaanController::class, 'prokerDetail'])->whereNumber('proker')->name('proker.show');
             Route::get('berkas', [BinaanController::class, 'berkas'])->name('berkas.index');
             Route::get('berkas/laporan/{laporan}/unduh', [BinaanController::class, 'unduh'])->name('berkas.unduh');
+            Route::get('laporan', [BinaanController::class, 'laporan'])->name('laporan.index');
         });
 }
 
@@ -133,6 +136,15 @@ foreach (['bem', 'dpm', 'kemahasiswaan'] as $role) {
         ->group(function () {
             Route::post('bukti/{bukti}/terima', [PeriksaBuktiController::class, 'terima'])->whereNumber('bukti')->name('bukti.terima');
             Route::post('bukti/{bukti}/tolak', [PeriksaBuktiController::class, 'tolak'])->whereNumber('bukti')->name('bukti.tolak');
+        });
+}
+
+foreach (['bem', 'dpm', 'pembina', 'kemahasiswaan'] as $role) {
+    Route::prefix($role)->name($role.'.')
+        ->middleware(['auth', CekRole::class.':'.$role])
+        ->group(function () {
+            Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+            Route::post('notifikasi/baca', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca');
         });
 }
 

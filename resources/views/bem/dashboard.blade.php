@@ -8,7 +8,7 @@
         <x-ui.card class="col-span-12 flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold">{{ $sapaan }}</h1>
-                <p class="mt-1 text-sm text-redup">{{ $tanggal }} · Ringkasan Ormawa</p>
+                <p class="mt-1 text-sm text-redup">{{ $tanggal }} · {{ $role === 'dpm' ? 'Ringkasan Ormawa dan BEM' : 'Ringkasan Ormawa' }}</p>
             </div>
             <x-ui.tombol ikon="chart" :href="url($role.'/laporan')">Lihat Laporan</x-ui.tombol>
         </x-ui.card>

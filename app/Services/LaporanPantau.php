@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 // Rekap laporan untuk BEM dan DPM, dibatasi ke jenis lembaga yang mereka pantau.
 class LaporanPantau
 {
-    public static function data(array $jenisDipantau, string $periode, int $tahun, ?int $nomor, ?int $idLembaga): array
+    public static function data(array $jenisDipantau, string $periode, int $tahun, ?int $nomor, ?int $idLembaga, ?array $idBoleh = null): array
     {
         $panjang = ['bulan' => 1, 'semester' => 6, 'tahun' => 12][$periode];
 
@@ -30,6 +30,7 @@ class LaporanPantau
 
         $daftar = DB::table('lembaga')
             ->whereIn('jenis_lembaga', $jenisDipantau)->where('status_aktif', true)
+            ->when($idBoleh !== null, fn ($q) => $q->whereIn('id_lembaga', $idBoleh))
             ->orderBy('nama_lembaga')->get(['id_lembaga', 'nama_lembaga']);
         $ids = $daftar->pluck('id_lembaga')->all();
 
@@ -111,4 +112,5 @@ class LaporanPantau
             'per_lembaga' => $perLembaga,
         ];
     }
+    
 }

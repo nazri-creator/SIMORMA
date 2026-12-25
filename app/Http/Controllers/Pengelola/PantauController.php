@@ -10,6 +10,7 @@ use App\Models\Folder;
 use Illuminate\Support\Carbon;
 use App\Services\LaporanPantau;
 use App\Policies\BuktiProkerPolicy;
+use App\Services\DetailLembaga;
 
 // BEM dan DPM memantau lembaga lain. BEM: HIMA dan UKM. DPM: HIMA, UKM, dan BEM.
 class PantauController extends Controller
@@ -25,7 +26,7 @@ class PantauController extends Controller
 
         $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
-            'jenis' => ['nullable', 'in:'.implode(',', $dipantau)],
+            'jenis' => ['nullable', 'in:' . implode(',', $dipantau)],
         ]);
 
         $lembaga = Lembaga::whereIn('jenis_lembaga', $dipantau)
@@ -33,11 +34,11 @@ class PantauController extends Controller
             ->withCount([
                 'proker',
                 'laporan',
-                'laporan as menunggu_count' => fn ($q) => $q->where('status_verifikasi', 'menunggu'),
+                'laporan as menunggu_count' => fn($q) => $q->where('status_verifikasi', 'menunggu'),
             ])
             ->withAvg('proker', 'persentase')
-            ->when($request->q, fn ($q, $kata) => $q->where('nama_lembaga', 'like', "%{$kata}%"))
-            ->when($request->jenis, fn ($q, $jenis) => $q->where('jenis_lembaga', $jenis))
+            ->when($request->q, fn($q, $kata) => $q->where('nama_lembaga', 'like', "%{$kata}%"))
+            ->when($request->jenis, fn($q, $jenis) => $q->where('jenis_lembaga', $jenis))
             ->orderBy('jenis_lembaga')
             ->orderBy('nama_lembaga')
             ->paginate(10)
@@ -56,15 +57,15 @@ class PantauController extends Controller
         $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'lembaga' => ['nullable', 'integer'],
-            'status' => ['nullable', 'in:'.implode(',', array_keys(Proker::STATUS))],
+            'status' => ['nullable', 'in:' . implode(',', array_keys(Proker::STATUS))],
         ]);
 
         $proker = Proker::with('lembaga')
             ->withCount('bukti')
-            ->whereHas('lembaga', fn ($l) => $l->whereIn('jenis_lembaga', $dipantau))
-            ->when($request->q, fn ($q, $kata) => $q->where('judul_proker', 'like', "%{$kata}%"))
-            ->when($request->lembaga, fn ($q, $id) => $q->where('id_lembaga', $id))
-            ->when($request->status, fn ($q, $status) => $q->where('status', $status))
+            ->whereHas('lembaga', fn($l) => $l->whereIn('jenis_lembaga', $dipantau))
+            ->when($request->q, fn($q, $kata) => $q->where('judul_proker', 'like', "%{$kata}%"))
+            ->when($request->lembaga, fn($q, $id) => $q->where('id_lembaga', $id))
+            ->when($request->status, fn($q, $status) => $q->where('status', $status))
             ->orderByDesc('tanggal_pelaksanaan')
             ->paginate(9)
             ->withQueryString();
@@ -89,7 +90,7 @@ class PantauController extends Controller
             'role' => $request->user()->peran,
         ]);
     }
-        public function jadwal(Request $request)
+    public function jadwal(Request $request)
     {
         $request->validate(['bulan' => ['nullable', 'date_format:Y-m']]);
 
@@ -100,17 +101,17 @@ class PantauController extends Controller
         $idLembaga = $request->user()->id_lembaga;
 
         // Folder yang dibuat lembaga ini.
-        $dibuat = Folder::whereHas('pembuat', fn ($p) => $p->where('id_lembaga', $idLembaga))
+        $dibuat = Folder::whereHas('pembuat', fn($p) => $p->where('id_lembaga', $idLembaga))
             ->withCount('tujuan')
             ->whereBetween('batas_pengumpulan', $rentang)
             ->get()
-            ->map(fn ($f) => [
+            ->map(fn($f) => [
                 'tipe' => 'dibuat',
                 'id_folder' => $f->id_folder,
                 'tanggal' => $f->batas_pengumpulan,
                 'judul' => $f->nama_folder,
                 'jenis' => $f->jenis_berkas,
-                'ringkas' => $f->laporan()->distinct()->count('id_lembaga').' dari '.$f->tujuan_count.' lembaga sudah kumpul',
+                'ringkas' => $f->laporan()->distinct()->count('id_lembaga') . ' dari ' . $f->tujuan_count . ' lembaga sudah kumpul',
                 'status' => $f->batas_pengumpulan->copy()->endOfDay()->isPast() ? 'selesai' : 'berjalan',
             ]);
 
@@ -118,7 +119,7 @@ class PantauController extends Controller
         $untukSaya = Folder::untukLembaga($idLembaga)
             ->whereBetween('batas_pengumpulan', $rentang)
             ->get()
-            ->map(fn ($f) => [
+            ->map(fn($f) => [
                 'tipe' => 'untuk_saya',
                 'id_folder' => $f->id_folder,
                 'tanggal' => $f->batas_pengumpulan,
@@ -129,8 +130,8 @@ class PantauController extends Controller
             ]);
 
         $acara = $dibuat->concat($untukSaya)
-            ->sortBy(fn ($a) => $a['tanggal']->timestamp)
-            ->groupBy(fn ($a) => $a['tanggal']->toDateString());
+            ->sortBy(fn($a) => $a['tanggal']->timestamp)
+            ->groupBy(fn($a) => $a['tanggal']->toDateString());
 
         return view('pengelola.pantau.jadwal', [
             'acara' => $acara,
@@ -141,7 +142,7 @@ class PantauController extends Controller
             'role' => $request->user()->peran,
         ]);
     }
-        public function laporan(Request $request)
+    public function laporan(Request $request)
     {
         $dipantau = $this->dipantau($request);
 
@@ -163,5 +164,12 @@ class PantauController extends Controller
             'lembagaOpsi' => Lembaga::whereIn('jenis_lembaga', $dipantau)->where('status_aktif', true)->orderBy('nama_lembaga')->pluck('nama_lembaga', 'id_lembaga'),
             'role' => $request->user()->peran,
         ]);
+    }
+
+    public function lembagaDetail(Request $request, Lembaga $lembaga)
+    {
+        abort_unless(in_array($lembaga->jenis_lembaga, $this->dipantau($request), true), 403);
+
+        return view('pengelola.pantau.lembaga-detail', DetailLembaga::data($lembaga) + ['role' => $request->user()->peran]);
     }
 }
