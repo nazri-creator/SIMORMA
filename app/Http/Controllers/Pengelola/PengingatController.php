@@ -19,18 +19,16 @@ class PengingatController extends Controller
 {
     public function create(Request $request)
     {
-        $idLembaga = $request->user()->id_lembaga;
-
-        $folder = Folder::whereHas('pembuat', fn ($p) => $p->where('id_lembaga', $idLembaga))
-            ->orderByDesc('batas_pengumpulan')
-            ->get();
+        $folder = $this->folderBoleh($request->user())
+        ->orderByDesc('batas_pengumpulan')
+        ->get();
 
         $terpilih = $request->filled('folder') ? $folder->firstWhere('id_folder', (int) $request->folder) : null;
 
         return view('pengelola.pengingat.create', [
             'folder' => $folder,
             'terpilih' => $terpilih,
-            'belum' => $terpilih ? $this->belumMengumpulkan($terpilih) : collect(),
+            'belum' => $terpilih ? $this->belumMengumpulkan($terpilih, $request->user()) : collect(),
             'role' => $request->user()->peran,
         ]);
     }
@@ -53,11 +51,10 @@ class PengingatController extends Controller
             'tujuan.required' => 'Pilih minimal satu lembaga.',
         ]);
 
-        $folder = Folder::with('pembuat')->findOrFail($data['folder']);
-        abort_unless((int) $folder->pembuat->id_lembaga === (int) $pengguna->id_lembaga, 403);
+        $folder = $this->folderBoleh($pengguna)->findOrFail($data['folder']);
 
         // Hanya lembaga yang memang belum mengumpulkan di folder ini.
-        $idBelum = $this->belumMengumpulkan($folder)->pluck('id_lembaga')->all();
+        $idBelum = $this->belumMengumpulkan($folder, $pengguna)->pluck('id_lembaga')->all();
         $idTujuan = array_values(array_intersect(array_map('intval', $data['tujuan']), $idBelum));
         if (! $idTujuan) {
             return back()->withInput()->with('galat', 'Lembaga yang dipilih sudah mengumpulkan atau bukan tujuan folder ini.');
@@ -103,10 +100,29 @@ class PengingatController extends Controller
                 .($gagal ? " {$gagal} email gagal terkirim." : ''));
     }
 
+        // Folder yang boleh diberi pengingat: BEM/DPM untuk folder buatannya,
+    // Pembina DPM dan Kemahasiswaan untuk folder yang menuju DPM.
+    private function folderBoleh(Pengguna $pengguna)
+    {
+        if ($pengguna->punyaPeran('pembina', 'kemahasiswaan')) {
+            abort_unless(FolderController::bolehBuat($pengguna), 403);
+
+            return Folder::whereHas('tujuan', fn ($t) => $t->where('jenis_lembaga', 'DPM'));
+        }
+
+        return Folder::whereHas('pembuat', fn ($p) => $p->where('id_lembaga', $pengguna->id_lembaga));
+    }
+
     // Lembaga tujuan yang belum punya satu pun berkas di folder ini.
-    private function belumMengumpulkan(Folder $folder)
+    // Pembina dan Kemahasiswaan hanya mengingatkan DPM; BEM/DPM tidak mengingatkan dirinya sendiri.
+    private function belumMengumpulkan(Folder $folder, Pengguna $pengguna)
     {
         return $folder->tujuan()
+            ->when(
+                $pengguna->punyaPeran('pembina', 'kemahasiswaan'),
+                fn ($q) => $q->where('jenis_lembaga', 'DPM'),
+                fn ($q) => $q->where('lembaga.id_lembaga', '!=', $pengguna->id_lembaga)
+            )
             ->whereDoesntHave('laporan', fn ($l) => $l->where('id_folder', $folder->id_folder))
             ->orderBy('nama_lembaga')
             ->get();

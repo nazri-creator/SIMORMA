@@ -6,9 +6,7 @@
     <x-ui.page-header :judul="$folder->nama_folder"
         :sub="ucfirst($folder->jenis_berkas).' · Periode '.$folder->periode.' · Batas '.$folder->batas_pengumpulan->locale('id')->translatedFormat('d F Y')">
         <x-ui.tombol jenis="garis" :href="route($role.'.berkas.index')">Kembali</x-ui.tombol>
-        @if (in_array($role, ['bem', 'dpm']))
         <x-ui.tombol ikon="bell" :href="route($role.'.pengingat.create', ['folder' => $folder->id_folder])">Kirim Pengingat</x-ui.tombol>
-        @endif
     </x-ui.page-header>
 
     @if ($errors->has('catatan'))

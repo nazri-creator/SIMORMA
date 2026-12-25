@@ -118,6 +118,8 @@ foreach (['pembina', 'kemahasiswaan'] as $role) {
             Route::post('berkas/laporan/{laporan}/terima', [PeriksaController::class, 'terima'])->name('berkas.terima');
             Route::post('berkas/laporan/{laporan}/tolak', [PeriksaController::class, 'tolak'])->name('berkas.tolak');
             Route::get('folder', [FolderController::class, 'dpm'])->name('folder.index');
+            Route::get('pengingat', [PengingatController::class, 'create'])->name('pengingat.create');
+            Route::post('pengingat', [PengingatController::class, 'store'])->name('pengingat.store');
         });
 }
 
