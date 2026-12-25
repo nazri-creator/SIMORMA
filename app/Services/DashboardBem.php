@@ -61,8 +61,7 @@ class DashboardBem
 
             $total = DB::table('folder_tujuan')->where('id_folder', $f->id_folder)->count();
             $sudah = $laporanFolder()->whereIn('id_lembaga', $tujuan)->distinct()->count('id_lembaga');
-            $menunggu = $laporanFolder()->whereIn('id_lembaga', $tujuan)->where('status_verifikasi', 'menunggu')->count();
-
+            $menunggu = $laporanFolder()->whereIn('id_lembaga', $tujuan)->where('id_lembaga', '!=', $idBem)->where('status_verifikasi', 'menunggu')->count();
             $batas = Carbon::parse($f->batas_pengumpulan)->startOfDay();
             $mulai = $f->tanggal_mulai ? Carbon::parse($f->tanggal_mulai)->startOfDay() : null;
             $persen = ($mulai && $batas->gt($mulai))

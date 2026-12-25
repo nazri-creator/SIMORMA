@@ -143,7 +143,7 @@ class FolderController extends Controller
             "{$pengguna->nama_lembaga} membuat folder {$folder->nama_folder} untuk ".count($idTujuan).' lembaga.'
         );
 
-        return redirect()->route($pengguna->peran.'.berkas.index')
+        return redirect()->route($pengguna->peran.(in_array($pengguna->peran, ['bem', 'dpm']) ? '.berkas.index' : '.folder.index'))
             ->with('sukses', "Folder {$folder->nama_folder} diterbitkan.");
     }
 }
