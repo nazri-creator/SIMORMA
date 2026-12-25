@@ -83,13 +83,13 @@ class BerkasController extends Controller
 
         $request->validate([
             'berkas' => ['required', 'array', 'max:5'],
-            'berkas.*' => ['file', 'max:10240', 'mimes:pdf,docx'],
+            'berkas.*' => ['file', 'max:20480', 'mimes:pdf,docx,xlsx,pptx'],
         ], [
             'berkas.required' => 'Pilih minimal satu berkas.',
             'berkas.max' => 'Maksimal 5 berkas sekali unggah.',
             'berkas.*.file' => 'Berkas gagal diunggah.',
-            'berkas.*.max' => 'Ukuran tiap berkas maksimal 10 MB.',
-            'berkas.*.mimes' => 'Format berkas harus PDF atau DOCX.',
+            'berkas.*.max' => 'Ukuran tiap berkas maksimal 20 MB.',
+            'berkas.*.mimes' => 'Format berkas harus PDF, DOCX, XLSX, atau PPTX.',
         ]);
 
         if ($request->input('aksi') === 'draf') {
@@ -134,12 +134,12 @@ class BerkasController extends Controller
         abort_unless(in_array($laporan->status_verifikasi, ['menunggu', 'ditolak'], true), 403, 'Berkas yang sudah diterima tidak bisa diunggah ulang.');
 
         $validator = Validator::make($request->all(), [
-            'berkas' => ['required', 'file', 'max:10240', 'mimes:pdf,docx'],
+            'berkas' => ['required', 'file', 'max:20480', 'mimes:pdf,docx,xlsx,pptx'],
         ], [
             'berkas.required' => 'Pilih berkas pengganti.',
             'berkas.file' => 'Berkas gagal diunggah.',
-            'berkas.max' => 'Ukuran berkas maksimal 10 MB.',
-            'berkas.mimes' => 'Format berkas harus PDF atau DOCX.',
+            'berkas.max' => 'Ukuran berkas maksimal 20 MB.',
+            'berkas.mimes' => 'Format berkas harus PDF, DOCX, XLSX, atau PPTX.',
         ]);
 
         if ($validator->fails()) {

@@ -29,7 +29,7 @@ class NamaBerkas
     {
         $asal = strtolower($file->getClientOriginalExtension());
 
-        return in_array($asal, ['pdf', 'docx'], true) ? $asal : 'pdf';
+       return in_array($asal, ['pdf', 'docx', 'xlsx', 'pptx'], true) ? $asal : 'pdf';
     }
 
     public static function simpan(UploadedFile $file, Folder $folder, Lembaga $lembaga, int $urut): string
