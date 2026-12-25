@@ -117,6 +117,7 @@ foreach (['pembina', 'kemahasiswaan'] as $role) {
             Route::get('berkas/{folder}', [PeriksaController::class, 'folder'])->whereNumber('folder')->name('berkas.folder');
             Route::post('berkas/laporan/{laporan}/terima', [PeriksaController::class, 'terima'])->name('berkas.terima');
             Route::post('berkas/laporan/{laporan}/tolak', [PeriksaController::class, 'tolak'])->name('berkas.tolak');
+            Route::get('folder', [FolderController::class, 'dpm'])->name('folder.index');
         });
 }
 

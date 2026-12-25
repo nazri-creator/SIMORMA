@@ -49,6 +49,24 @@ class FolderController extends Controller
         return view('pengelola.folder.index', ['folder' => $folder, 'role' => $request->user()->peran]);
     }
 
+    // Daftar folder untuk DPM, dilihat Kemahasiswaan dan pembina DPM.
+    public function dpm(Request $request)
+    {
+        abort_unless(self::bolehBuat($request->user()), 403);
+
+        $berkasDpm = fn ($l) => $l->whereHas('lembaga', fn ($x) => $x->where('jenis_lembaga', 'DPM'));
+
+        $folder = Folder::whereHas('tujuan', fn ($t) => $t->where('jenis_lembaga', 'DPM'))
+            ->withCount([
+                'laporan' => $berkasDpm,
+                'laporan as menunggu_count' => fn ($l) => $berkasDpm($l)->where('status_verifikasi', 'menunggu'),
+            ])
+            ->orderByDesc('batas_pengumpulan')
+            ->paginate(10);
+
+        return view('pembina.folder', ['folder' => $folder, 'role' => $request->user()->peran]);
+    }
+
     public function create(Request $request)
     {
         abort_unless(self::bolehBuat($request->user()), 403);
