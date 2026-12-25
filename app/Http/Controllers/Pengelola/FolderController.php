@@ -37,6 +37,18 @@ class FolderController extends Controller
         return $pengguna->punyaPeran('bem', 'dpm', 'kemahasiswaan');
     }
 
+    public function index(Request $request)
+    {
+        $idLembaga = $request->user()->id_lembaga;
+
+        $folder = Folder::whereHas('pembuat', fn ($p) => $p->where('id_lembaga', $idLembaga))
+            ->withCount(['tujuan', 'laporan'])
+            ->orderByDesc('batas_pengumpulan')
+            ->paginate(10);
+
+        return view('pengelola.folder.index', ['folder' => $folder, 'role' => $request->user()->peran]);
+    }
+
     public function create(Request $request)
     {
         abort_unless(self::bolehBuat($request->user()), 403);
