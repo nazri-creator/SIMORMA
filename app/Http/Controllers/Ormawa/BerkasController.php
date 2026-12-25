@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use App\Services\NotifikasiKemahasiswaan;
 
 class BerkasController extends Controller
 {
@@ -123,6 +124,12 @@ class BerkasController extends Controller
         }
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengunggah berkas ke folder {$folder->nama_folder}");
+        $jumlah = count($request->file('berkas'));
+        NotifikasiKemahasiswaan::kirim(
+            $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
+            "{$pengguna->nama_lembaga} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
+                .($terlambat ? ' setelah batas pengumpulan.' : '.')
+        );
 
         return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan BEM.');
     }
@@ -246,6 +253,11 @@ class BerkasController extends Controller
         }
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengirim {$draf->count()} draf ke folder {$folder->nama_folder}");
+        NotifikasiKemahasiswaan::kirim(
+        $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
+            "{$pengguna->nama_lembaga} mengirim {$draf->count()} berkas ke folder {$folder->nama_folder}"
+                .($terlambat ? ' setelah batas pengumpulan.' : '.')
+        );
 
         return back()->with('sukses', $draf->count().' draf dikirim. Menunggu pemeriksaan.');
     }

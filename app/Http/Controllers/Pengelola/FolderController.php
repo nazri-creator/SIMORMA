@@ -12,6 +12,7 @@ use App\Models\Pengguna;
 use App\Models\Pengumuman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\NotifikasiKemahasiswaan;
 
 // Dipakai bersama oleh BEM dan DPM untuk membuat dan melihat folder pengumpulan.
 class FolderController extends Controller
@@ -106,6 +107,10 @@ class FolderController extends Controller
         });
 
         LogAktivitas::catat('buat', 'folder', $folder->id_folder, "Membuat folder {$folder->nama_folder}");
+        NotifikasiKemahasiswaan::kirim(
+            'Folder baru dibuat',
+            "{$pengguna->nama_lembaga} membuat folder {$folder->nama_folder} untuk ".count($idTujuan).' lembaga.'
+        );
 
         return redirect()->route($pengguna->peran.'.berkas.index')
             ->with('sukses', "Folder {$folder->nama_folder} diterbitkan.");
