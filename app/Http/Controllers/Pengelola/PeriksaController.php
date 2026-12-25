@@ -33,7 +33,12 @@ class PeriksaController extends Controller
         $baris = $folder->tujuan()
             ->when($pemeriksaDpm, fn ($q) => $q->where('jenis_lembaga', 'DPM'))
             ->orderBy('nama_lembaga')
-                ->get();
+            ->get()
+            ->map(function ($lembaga) use ($folder) {
+                $laporan = Laporan::where('id_folder', $folder->id_folder)
+                    ->where('id_lembaga', $lembaga->id_lembaga)
+                    ->orderBy('tanggal_unggah_pertama')
+                    ->get();
 
             $status = match (true) {
                 $laporan->isEmpty() => $folder->batas_pengumpulan->copy()->endOfDay()->isPast() ? 'terlambat' : 'belum',
