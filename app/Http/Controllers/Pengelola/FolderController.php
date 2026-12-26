@@ -12,7 +12,6 @@ use App\Models\Pengguna;
 use App\Models\Pengumuman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Services\NotifikasiKemahasiswaan;
 use App\Services\NotifikasiPemantau;
 
 // Dipakai bersama oleh BEM dan DPM untuk membuat dan melihat folder pengumpulan.
@@ -134,16 +133,12 @@ class FolderController extends Controller
                     'updated_at' => $sekarang,
                 ])->all();
             Notifikasi::insert($baris);
-            NotifikasiPemantau::kirim(collect($idTujuan)->all(), $pengumuman->judul, $pengumuman->isi, $pengumuman->id_pengumuman);
+            NotifikasiPemantau::kirim($idTujuan, $pengumuman->judul, $pengumuman->isi, $pengumuman->id_pengumuman, $pengguna->id_pengguna);
 
             return $folder;
         });
 
         LogAktivitas::catat('buat', 'folder', $folder->id_folder, "Membuat folder {$folder->nama_folder}");
-        NotifikasiKemahasiswaan::kirim(
-            'Folder baru dibuat',
-            "{$pengguna->nama_lembaga} membuat folder {$folder->nama_folder} untuk ".count($idTujuan).' lembaga.'
-        );
 
         return redirect()->route($pengguna->peran.(in_array($pengguna->peran, ['bem', 'dpm']) ? '.berkas.index' : '.folder.index'))
             ->with('sukses', "Folder {$folder->nama_folder} diterbitkan.");

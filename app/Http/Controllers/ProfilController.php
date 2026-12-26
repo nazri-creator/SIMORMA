@@ -7,6 +7,7 @@ use App\Models\LogAktivitas;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 
 class ProfilController extends Controller
 {
@@ -29,10 +30,8 @@ class ProfilController extends Controller
 
     public function lihat(Request $request, Pengguna $pengguna)
     {
-        $saya = $request->user();
-        abort_unless($saya->peran === 'admin' || $pengguna->status_aktif, 404);
-        // BEM tidak boleh melihat apa pun milik DPM.
-        abort_if($saya->peran === 'bem' && $pengguna->peran === 'dpm', 403);
+        // Tidak boleh dan tidak ada sama-sama 404, supaya ID akun tidak bisa ditebak.
+        abort_unless(Gate::allows('lihat', $pengguna), 404);
 
         return view('profil-lihat', ['akun' => $pengguna->load('lembaga')]);
     }
