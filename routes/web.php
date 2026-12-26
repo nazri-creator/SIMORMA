@@ -186,6 +186,9 @@ foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role)
             Route::get('/', [DashboardController::class, 'index'])->defaults('role', $role)->name('dashboard');
             if ($role !== 'admin') {
                 Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+            }            if ($role !== 'admin') {
+                Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
+                Route::put('/profil/sandi', [ProfilController::class, 'ubahSandi'])->name('profil.sandi');
             }
             Route::get('/{halaman}', PlaceholderController::class)->defaults('role', $role)->name('halaman');
         });

@@ -21,7 +21,7 @@ class BuktiProkerController extends Controller
         $data = $request->validate([
             'jenis_bukti' => ['required', Rule::in(array_keys(Proker::SLOT_BUKTI))],
             'berkas' => ['required', 'array', 'max:10'],
-            'berkas.*' => ['file', 'max:10240', 'mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx,mp4'],
+            'berkas.*' => ['file', 'max:10240', 'mimes:jpg,jpeg,png,pdf,docx,xlsx,mp4'],
         ], [
             'jenis_bukti.required' => 'Pilih jenis bukti.',
             'berkas.required' => 'Pilih minimal satu berkas.',

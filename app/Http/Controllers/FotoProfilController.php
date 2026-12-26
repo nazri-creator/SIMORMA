@@ -7,16 +7,20 @@ use App\Models\LogAktivitas;
 use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Gate;
 
 // Satu foto per akun, disimpan sebagai foto/{id_pengguna} di disk local (tanpa kolom database).
 class FotoProfilController extends Controller
 {
     public function lihat(Pengguna $pengguna)
     {
-        $path = 'foto/' . $pengguna->id_pengguna;
-        abort_unless(Storage::disk('local')->exists($path), 404);
+    // Tidak boleh dan tidak ada sama-sama 404, supaya ID akun tidak bisa ditebak.
+    abort_unless(Gate::allows('lihat', $pengguna), 404);
 
-        return Storage::disk('local')->response($path);
+    $path = 'foto/' . $pengguna->id_pengguna;
+    abort_unless(Storage::disk('local')->exists($path), 404);
+
+    return Storage::disk('local')->response($path);
     }
 
     public function simpan(SimpanFotoRequest $request)

@@ -9,7 +9,7 @@ class UbahSandiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->peran === 'admin';
+        return $this->user() !== null;
     }
 
     public function rules(): array

@@ -77,8 +77,19 @@
                 </dl>
             </x-ui.card>
 
-            <p class="rounded-xl bg-mint px-4 py-3 text-xs font-medium text-hijau">Untuk mengubah kata sandi atau data akun,
-                hubungi admin.</p>
+            <x-ui.card>
+                <h2 class="text-base font-semibold">Ubah kata sandi</h2>
+                <form method="POST" action="{{ route($pengguna->peran . '.profil.sandi') }}" class="mt-4 space-y-4">
+                    @csrf @method('PUT')
+                    <x-ui.field label="Kata sandi saat ini" name="sandi_lama" type="password" ikon="lock" />
+                    <x-ui.field label="Kata sandi baru" name="sandi_baru" type="password" ikon="lock"
+                        placeholder="Minimal 8 karakter" />
+                    <x-ui.field label="Ulangi kata sandi baru" name="sandi_baru_confirmation" type="password"
+                        ikon="lock" />
+                    <x-ui.tombol type="submit" ikon="check">Simpan</x-ui.tombol>
+                </form>
+            </x-ui.card>
+            <p class="text-xs text-redup">Lupa kata sandi? Hubungi admin.</p>
         </div>
     </div>
 @endsection

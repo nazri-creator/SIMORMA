@@ -6,10 +6,7 @@
     @php
         $lembaga = $pengguna->lembaga;
         $nama = $lembaga?->nama_lembaga ?? $pengguna->nama_pengguna;
-        $info = [
-            ['user', 'Ketua Ormawa', $pengguna->nama_pengguna],
-            ['mail', 'Email', $pengguna->email],
-        ];
+        $info = [['user', 'Ketua Ormawa', $pengguna->nama_pengguna], ['mail', 'Email', $pengguna->email]];
         if ($lembaga) {
             $info[] = ['users', 'Pembina', $lembaga->pembina->pluck('nama_pengguna')->join(', ') ?: 'Belum ditentukan'];
         }
@@ -35,7 +32,8 @@
             <dl class="mt-2 divide-y divide-garis/60 text-sm">
                 @foreach ($info as [$ikon, $label, $isi])
                     <div class="flex items-center gap-3 py-3">
-                        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon :nama="$ikon" class="size-5" /></span>
+                        <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon
+                                :nama="$ikon" class="size-5" /></span>
                         <div class="min-w-0">
                             <dt class="text-xs text-redup">{{ $label }}</dt>
                             <dd class="break-words font-semibold">{{ $isi }}</dd>
@@ -58,6 +56,17 @@
             </dl>
         </x-ui.card>
 
-        <p class="rounded-xl bg-mint px-4 py-3 text-xs font-medium text-hijau">Untuk mengubah kata sandi atau data akun, hubungi admin.</p>
+        <x-ui.card>
+            <h2 class="text-base font-semibold">Ubah kata sandi</h2>
+            <form method="POST" action="{{ route($pengguna->peran . '.profil.sandi') }}" class="mt-4 space-y-4">
+                @csrf @method('PUT')
+                <x-ui.field label="Kata sandi saat ini" name="sandi_lama" type="password" ikon="lock" />
+                <x-ui.field label="Kata sandi baru" name="sandi_baru" type="password" ikon="lock"
+                    placeholder="Minimal 8 karakter" />
+                <x-ui.field label="Ulangi kata sandi baru" name="sandi_baru_confirmation" type="password" ikon="lock" />
+                <x-ui.tombol type="submit" ikon="check">Simpan</x-ui.tombol>
+            </form>
+        </x-ui.card>
+        <p class="text-xs text-redup">Lupa kata sandi? Hubungi admin.</p>
     </div>
 @endsection
