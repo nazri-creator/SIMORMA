@@ -273,11 +273,5 @@ class BerkasController extends Controller
         }
         $lembagaPengunggah = $pengguna->nama_lembaga;
 
-        NotifikasiPemantau::kirim(
-            [$pengguna->id_lembaga],
-            ($terlambat ? 'Berkas terlambat dari ' : 'Berkas baru dari ').$lembagaPengunggah,
-            "{$lembagaPengunggah} mengirim {$draf->count()} berkas ke folder {$folder->nama_folder}"
-                .($terlambat ? ' setelah batas pengumpulan.' : '.'),
-);
 }
 }

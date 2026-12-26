@@ -45,7 +45,7 @@
                             @endif
                         </td>
                         <td class="px-4 py-3 text-right">
-                            <a href="{{ route($role.'.berkas.index', ['q' => $f->nama_folder]) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Lihat berkas</a>
+                            <a href="{{ route($role.'.berkas.folder', $f) }}" class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Periksa</a>
                         </td>
                     </tr>
                 @empty
