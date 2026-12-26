@@ -129,9 +129,9 @@ class BerkasController extends Controller
 
         NotifikasiPemantau::kirim(
             [$pengguna->id_lembaga],
-            ($terlambat ? 'Berkas terlambat dari ' : 'Berkas baru dari ').$lembagaPengunggah,
+            ($terlambat ? 'Berkas terlambat dari ' : 'Berkas baru dari ') . $lembagaPengunggah,
             "{$lembagaPengunggah} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
-                .($terlambat ? ' setelah batas pengumpulan.' : '.'),
+                . ($terlambat ? ' setelah batas pengumpulan.' : '.'),
         );
 
         return back()->with('sukses', count($request->file('berkas')) . ' berkas diunggah. Menunggu pemeriksaan.');
@@ -256,22 +256,16 @@ class BerkasController extends Controller
         }
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengirim {$draf->count()} draf ke folder {$folder->nama_folder}");
-        $lembagaPengunggah = $request->user()->lembaga->nama_lembaga;
-
-        NotifikasiPemantau::kirim(
-            [$request->user()->id_lembaga],
-            'Berkas baru dari ' . $lembagaPengunggah,
-            "{$lembagaPengunggah} mengunggah berkas ke folder {$folder->nama_folder}.",
-        );
-
-        if ($terlambat) {
-            NotifikasiPemantau::kirim(
-                [$request->user()->id_lembaga],
-                'Berkas terlambat dari ' . $lembagaPengunggah,
-                "Folder {$folder->nama_folder} dikumpulkan setelah batas pengumpulan.",
-            );
-        }
+        $jumlah = $draf->count();
         $lembagaPengunggah = $pengguna->nama_lembaga;
 
-}
+        NotifikasiPemantau::kirim(
+            [$pengguna->id_lembaga],
+            ($terlambat ? 'Berkas terlambat dari ' : 'Berkas baru dari ') . $lembagaPengunggah,
+            "{$lembagaPengunggah} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
+                . ($terlambat ? ' setelah batas pengumpulan.' : '.'),
+        );
+
+        return back()->with('sukses', "{$jumlah} draf dikirim. Menunggu pemeriksaan.");
+    }
 }
