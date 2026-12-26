@@ -22,12 +22,13 @@
             <div class="flex flex-1 flex-col items-center justify-center text-center lg:flex-row lg:gap-20 lg:text-left">
                 <div class="lg:flex lg:flex-1 lg:justify-center lg:py-10">
                     <div class="lg:scale-125">
-                        @include('onboarding.ilustrasi.'.$isi['ilustrasi'])
+                        @include('onboarding.ilustrasi.' . $isi['ilustrasi'])
                     </div>
                 </div>
 
                 <div class="flex flex-col items-center lg:flex-1 lg:items-start">
-                    <div class="mt-10 flex items-center gap-1.5 lg:mt-0" role="img" aria-label="Langkah {{ $nomor }} dari {{ $total }}">
+                    <div class="mt-10 flex items-center gap-1.5 lg:mt-0" role="img"
+                        aria-label="Langkah {{ $nomor }} dari {{ $total }}">
                         @for ($i = 1; $i <= $total; $i++)
                             <span @class([
                                 'h-1.5 rounded-full',
@@ -38,9 +39,12 @@
                     </div>
 
                     <h1 class="mt-6 text-2xl font-bold lg:text-4xl">{{ $isi['judul'] }}</h1>
-                    <p class="mt-3 max-w-72 text-sm leading-relaxed text-redup lg:max-w-md lg:text-base">{{ $isi['deskripsi'] }}</p>
+                    <p class="mt-3 max-w-72 text-sm leading-relaxed text-redup lg:max-w-md lg:text-base">
+                        {{ $isi['deskripsi'] }}</p>
 
-                    <x-ui.tombol :href="$tujuan" class="mt-8 hidden px-10 lg:inline-flex">{{ $label }}</x-ui.tombol>
+                    <div class="mt-8 hidden lg:block">
+                        <x-ui.tombol :href="$tujuan" class="px-10">{{ $label }}</x-ui.tombol>
+                    </div>
                 </div>
             </div>
 
