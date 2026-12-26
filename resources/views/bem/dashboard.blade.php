@@ -18,12 +18,12 @@
                 <x-ui.stat-card :label="$s['label']" :ikon="$s['ikon']" :nilai="$s['nilai']" :delta="$s['delta']" :naik="$s['naik']" />
             @endforeach
             @foreach ($insight as $i)
-                <x-ui.insight :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']" :warna="$i['warna']" />
+                <x-ui.insight :href="url($role.'/berkas')" :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']" :warna="$i['warna']" />
             @endforeach
         </div>
 
         @if ($sorotan)
-            <x-ui.hero-card class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']"
+            <x-ui.hero-card :href="url($role.'/berkas')" class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']"
                 :baris="$sorotan['baris']" :besar="$sorotan['besar']" :kecil="$sorotan['kecil']" :persen="$sorotan['persen']" />
         @else
             <x-ui.card class="col-span-6 flex flex-col items-center justify-center text-center">
@@ -118,7 +118,7 @@
                     @endphp
                     <li>
                         <div class="flex items-center gap-3">
-                            <span class="grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold text-white {{ $warnaAvatar }}">{{ $o['inisial'] }}</span>
+                            <x-ui.avatar-lembaga :lembaga="\App\Models\Lembaga::find($o['id'])" class="size-10 text-xs" />
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between">
                                     <p class="truncate text-sm font-semibold">{{ $o['nama'] }}</p>

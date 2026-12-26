@@ -22,6 +22,7 @@
     <div class="grid grid-cols-12 items-start gap-4">
         <x-ui.card class="col-span-5">
             <h2 class="text-base font-semibold">Ringkasan</h2>
+            <x-ui.avatar-lembaga :lembaga="$lembaga" class="mb-4 size-20 text-2xl" />
             <p class="mt-2 text-3xl font-bold">{{ $ringkas['progres'] }}%</p>
             <p class="text-xs text-redup">Rata-rata progres proker</p>
             <div class="mt-3"><x-ui.progress :nilai="$ringkas['progres']" /></div>

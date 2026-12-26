@@ -16,7 +16,7 @@ teknik26
 
 -- yopi --
 LOC@lp3i.ac.id
-teknikk
+teknik26
 
 -- bem --
 BEM26@gmail.ac.id
@@ -25,3 +25,7 @@ kampusmaju
 -- dpm --
 DPM26@gmail.ac.id
 dprdsiswa
+
+-- kemahasiswaan --
+kemahasiswaan@lp3i.ac.id
+mahasiswa

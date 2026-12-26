@@ -4,6 +4,9 @@
 
 @section('content')
     <x-ui.page-header judul="Berkas" :sub="$laporan->total().' berkas'" />
+    @if (\App\Http\Controllers\Pengelola\FolderController::bolehBuat(auth()->user()))
+        <x-ui.tombol jenis="garis" ikon="folder" :href="route($role.'.folder.index')">Folder DPM</x-ui.tombol>
+    @endif
 
     <x-ui.card class="mb-4">
         <form method="GET" class="flex items-end gap-3">

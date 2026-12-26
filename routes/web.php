@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Pembina\CatatanController;
 use App\Http\Controllers\Pengelola\PeriksaBuktiController;
 
-Route::get('/', fn () => redirect()->route('splash'));
+Route::get('/', fn() => redirect()->route('splash'));
 Route::get('/mulai', [OnboardingController::class, 'splash'])->name('splash');
 Route::get('/onboarding/{nomor}', [OnboardingController::class, 'langkah'])->whereNumber('nomor')->name('onboarding');
 
@@ -34,7 +34,7 @@ Route::post('/login', [AuthController::class, 'proses'])->middleware('throttle:1
 Route::post('/logout', [AuthController::class, 'keluar'])->name('logout');
 
 // admin
-Route::prefix('admin')->name('admin.')->middleware(['auth', CekRole::class.':admin'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['auth', CekRole::class . ':admin'])->group(function () {
     Route::resource('ormawa', OrmawaController::class)->parameters(['ormawa' => 'lembaga'])->except(['show', 'destroy']);
     Route::patch('ormawa/{lembaga}/status', [OrmawaController::class, 'ubahStatus'])->name('ormawa.status');
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil');
@@ -55,7 +55,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', CekRole::class.':adm
 });
 
 // ormawa
-Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class.':ormawa'])->group(function () {
+Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class . ':ormawa'])->group(function () {
     Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
     Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
     Route::get('berkas', [BerkasController::class, 'index'])->name('berkas.index');
@@ -71,8 +71,8 @@ Route::prefix('ormawa')->name('ormawa.')->middleware(['auth', CekRole::class.':o
 
 // bem dan dpm: folder pengumpulan
 foreach (['bem', 'dpm'] as $role) {
-    Route::prefix($role)->name($role.'.')
-        ->middleware(['auth', CekRole::class.':'.$role])
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () use ($role) {
             Route::get('berkas', [FolderController::class, 'index'])->name('berkas.index');
             Route::get('berkas/buat', [FolderController::class, 'create'])->name('berkas.create');
@@ -93,7 +93,7 @@ foreach (['bem', 'dpm'] as $role) {
             Route::resource('proker', ProkerController::class)->parameters(['proker' => 'proker'])->except('destroy');
             Route::post('proker/{proker}/bukti', [BuktiProkerController::class, 'store'])->name('proker.bukti');
             Route::get($role === 'bem' ? 'ormawa' : 'lembaga', [PantauController::class, 'lembaga'])->name('lembaga.index');
-            Route::get(($role === 'bem' ? 'ormawa' : 'lembaga').'/{lembaga}', [PantauController::class, 'lembagaDetail'])->whereNumber('lembaga')->name('lembaga.show');
+            Route::get(($role === 'bem' ? 'ormawa' : 'lembaga') . '/{lembaga}', [PantauController::class, 'lembagaDetail'])->whereNumber('lembaga')->name('lembaga.show');
             Route::get('pantau/proker', [PantauController::class, 'proker'])->name('pantau.proker.index');
             Route::get('pantau/proker/{proker}', [PantauController::class, 'prokerDetail'])->whereNumber('proker')->name('pantau.proker.show');
             Route::get('jadwal', [PantauController::class, 'jadwal'])->name('jadwal.index');
@@ -102,8 +102,8 @@ foreach (['bem', 'dpm'] as $role) {
 }
 // pembina/kemahasiswaaan
 foreach (['pembina', 'kemahasiswaan'] as $role) {
-    Route::prefix($role)->name($role.'.')
-        ->middleware(['auth', CekRole::class.':'.$role])
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () {
             Route::get('lembaga', [BinaanController::class, 'lembaga'])->name('lembaga.index');
             Route::get('lembaga/{lembaga}', [BinaanController::class, 'lembagaDetail'])->whereNumber('lembaga')->name('lembaga.show');
@@ -124,23 +124,23 @@ foreach (['pembina', 'kemahasiswaan'] as $role) {
 }
 
 Route::prefix('kemahasiswaan')->name('kemahasiswaan.')
-    ->middleware(['auth', CekRole::class.':kemahasiswaan'])
+    ->middleware(['auth', CekRole::class . ':kemahasiswaan'])
     ->group(function () {
         Route::post('berkas/laporan/{laporan}/catatan', [CatatanController::class, 'laporan'])->whereNumber('laporan')->name('berkas.catatan');
         Route::post('proker/{proker}/catatan', [CatatanController::class, 'proker'])->whereNumber('proker')->name('proker.catatan');
     });
 
 foreach (['ormawa', 'bem', 'dpm', 'pembina', 'kemahasiswaan'] as $role) {
-    Route::prefix($role)->name($role.'.')
-        ->middleware(['auth', CekRole::class.':'.$role])
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () {
             Route::get('bukti/{bukti}/unduh', [BuktiProkerController::class, 'unduh'])->whereNumber('bukti')->name('bukti.unduh');
         });
 }
 
 foreach (['bem', 'dpm', 'kemahasiswaan'] as $role) {
-    Route::prefix($role)->name($role.'.')
-        ->middleware(['auth', CekRole::class.':'.$role])
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () {
             Route::post('bukti/{bukti}/terima', [PeriksaBuktiController::class, 'terima'])->whereNumber('bukti')->name('bukti.terima');
             Route::post('bukti/{bukti}/tolak', [PeriksaBuktiController::class, 'tolak'])->whereNumber('bukti')->name('bukti.tolak');
@@ -148,18 +148,40 @@ foreach (['bem', 'dpm', 'kemahasiswaan'] as $role) {
 }
 
 foreach (['bem', 'dpm', 'pembina', 'kemahasiswaan'] as $role) {
-    Route::prefix($role)->name($role.'.')
-        ->middleware(['auth', CekRole::class.':'.$role])
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () {
             Route::get('notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
             Route::post('notifikasi/baca', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca');
         });
 }
+//lihat profil
+Route::get('foto/{pengguna}', [\App\Http\Controllers\FotoProfilController::class, 'lihat'])
+    ->whereNumber('pengguna')->middleware('auth')->name('foto.lihat');
+
+// pencarian topbar (harus sebelum /{halaman})
+foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role) {
+    Route::get($role . '/cari', \App\Http\Controllers\CariController::class)
+        ->middleware(['auth', CekRole::class . ':' . $role])
+        ->name($role . '.cari');
+    //profile
+    Route::get($role . '/profil/{pengguna}', [ProfilController::class, 'lihat'])
+        ->whereNumber('pengguna')
+        ->middleware(['auth', CekRole::class . ':' . $role])
+        ->name($role . '.profil.lihat');
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
+        ->group(function () {
+            Route::post('foto', [\App\Http\Controllers\FotoProfilController::class, 'simpan'])->name('foto.simpan');
+            Route::delete('foto', [\App\Http\Controllers\FotoProfilController::class, 'hapus'])->name('foto.hapus');
+        });
+}
+
 
 // Satu grup per role. Halaman yang belum dibuat otomatis memakai halaman sementara.
 foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role) {
-    Route::prefix($role)->name($role.'.')
-        ->middleware(['auth', CekRole::class.':'.$role])
+    Route::prefix($role)->name($role . '.')
+        ->middleware(['auth', CekRole::class . ':' . $role])
         ->group(function () use ($role) {
             Route::get('/', [DashboardController::class, 'index'])->defaults('role', $role)->name('dashboard');
             if ($role !== 'admin') {

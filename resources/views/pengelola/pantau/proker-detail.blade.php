@@ -25,6 +25,7 @@
                 <dl class="mt-4 divide-y divide-garis/60 text-sm">
                     <div class="flex justify-between py-2.5"><dt class="text-redup">Lembaga</dt><dd class="font-medium">{{ $proker->lembaga->nama_lembaga }}</dd></div>
                     <div class="flex justify-between py-2.5"><dt class="text-redup">Tanggal</dt><dd class="font-medium">{{ $proker->tanggal_pelaksanaan->locale('id')->translatedFormat('d M Y') }}</dd></div>
+                    <div class="flex justify-between py-2.5"><dt class="text-redup">Jenis</dt><dd class="font-medium">{{ $proker->labelJenis() ?? 'Kegiatan sekali' }}</dd></div>
                     @if ($proker->jumlah_peserta)
                         <div class="flex justify-between py-2.5"><dt class="text-redup">Peserta</dt><dd class="font-medium">{{ $proker->jumlah_peserta }}</dd></div>
                     @endif

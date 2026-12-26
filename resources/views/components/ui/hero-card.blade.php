@@ -1,15 +1,21 @@
-@props(['judul', 'status', 'baris' => [], 'besar' => null, 'kecil' => null, 'persen' => 0])
+@props(['judul', 'status', 'baris' => [], 'besar' => null, 'kecil' => null, 'persen' => 0, 'href' => null])
 
 @php $keliling = 2 * M_PI * 40; @endphp
 
 <x-ui.card :hijau="true" {{ $attributes }}>
     <div class="flex items-start justify-between">
-        <span class="grid size-11 place-items-center rounded-xl bg-white/15"><x-ui.icon nama="folder" class="size-5" /></span>
-        <span class="grid size-9 place-items-center rounded-full bg-white text-hijau"><x-ui.icon nama="arrowUR" class="size-4" /></span>
+        <span class="grid size-11 place-items-center rounded-xl bg-white/15"><x-ui.icon nama="folder"
+                class="size-5" /></span>
+        @if ($href)
+            <a href="{{ $href }}" aria-label="Buka {{ $judul }}"
+                class="grid size-9 place-items-center rounded-full bg-white text-hijau transition-colors hover:bg-mint"><x-ui.icon
+                    nama="arrowUR" class="size-4" /></a>
+        @endif
     </div>
 
     <h2 class="mt-4 text-xl font-semibold">{{ $judul }}</h2>
-    <p class="mt-1 flex items-center gap-2 text-sm text-white/80"><span class="size-2 rounded-full bg-kuning"></span>{{ $status }}</p>
+    <p class="mt-1 flex items-center gap-2 text-sm text-white/80"><span
+            class="size-2 rounded-full bg-kuning"></span>{{ $status }}</p>
 
     <div class="mt-5 flex items-center justify-between gap-6">
         <ul class="space-y-2.5 text-sm text-white/90">

@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use App\Services\NotifikasiKemahasiswaan;
+use App\Services\NotifikasiPemantau;
 
 class BerkasController extends Controller
 {
@@ -40,7 +41,7 @@ class BerkasController extends Controller
 
         $sorotan = Folder::untukLembaga($id)
             ->whereDate('batas_pengumpulan', '>=', today())
-            ->whereDoesntHave('laporan', fn ($l) => $l->where('id_lembaga', $id))
+            ->whereDoesntHave('laporan', fn($l) => $l->where('id_lembaga', $id))
             ->orderBy('batas_pengumpulan')
             ->first()?->sorotan();
 
@@ -50,7 +51,7 @@ class BerkasController extends Controller
             'periode' => $periode,
             'acuan' => $acuan,
             'labelPeriode' => match ($periode) {
-                'minggu' => $mulai->locale('id')->translatedFormat('d M').' – '.$akhir->locale('id')->translatedFormat('d M Y'),
+                'minggu' => $mulai->locale('id')->translatedFormat('d M') . ' – ' . $akhir->locale('id')->translatedFormat('d M Y'),
                 'bulan' => $mulai->locale('id')->translatedFormat('F Y'),
                 'tahun' => (string) $mulai->year,
             },
@@ -124,15 +125,30 @@ class BerkasController extends Controller
         }
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengunggah berkas ke folder {$folder->nama_folder}");
+        $lembagaPengunggah = $request->user()->lembaga->nama_lembaga;
+
+        NotifikasiPemantau::kirim(
+            [$request->user()->id_lembaga],
+            'Berkas baru dari ' . $lembagaPengunggah,
+            "{$lembagaPengunggah} mengunggah berkas ke folder {$folder->nama_folder}.",
+        );
+
+        if ($terlambat) {
+            NotifikasiPemantau::kirim(
+                [$request->user()->id_lembaga],
+                'Berkas terlambat dari ' . $lembagaPengunggah,
+                "Folder {$folder->nama_folder} dikumpulkan setelah batas pengumpulan.",
+            );
+        }
         $jumlah = count($request->file('berkas'));
-               NotifikasiKemahasiswaan::kirim(
+        NotifikasiKemahasiswaan::kirim(
             $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
             "{$pengguna->nama_lembaga} mengunggah {$jumlah} berkas ke folder {$folder->nama_folder}"
-                .($terlambat ? ' setelah batas pengumpulan.' : '.'),
+                . ($terlambat ? ' setelah batas pengumpulan.' : '.'),
             $pengguna->id_lembaga
         );
 
-        return back()->with('sukses', count($request->file('berkas')).' berkas diunggah. Menunggu pemeriksaan.');
+        return back()->with('sukses', count($request->file('berkas')) . ' berkas diunggah. Menunggu pemeriksaan.');
     }
 
     // Mengganti file yang ditolak; tanggal unggah pertama dan status tepat waktu/terlambat tetap.
@@ -210,7 +226,7 @@ class BerkasController extends Controller
 
         LogAktivitas::catat('draf', 'berkas', $folder->id_folder, "Menyimpan draf berkas di folder {$folder->nama_folder}");
 
-        return back()->with('sukses', count($request->file('berkas')).' berkas disimpan sebagai draf. Belum dikirim ke pemeriksa.');
+        return back()->with('sukses', count($request->file('berkas')) . ' berkas disimpan sebagai draf. Belum dikirim ke pemeriksa.');
     }
 
     // Mengirim semua draf lembaga di folder ini menjadi berkas berstatus Menunggu.
@@ -254,14 +270,29 @@ class BerkasController extends Controller
         }
 
         LogAktivitas::catat('unggah', 'berkas', $folder->id_folder, "Mengirim {$draf->count()} draf ke folder {$folder->nama_folder}");
+        $lembagaPengunggah = $request->user()->lembaga->nama_lembaga;
+
+        NotifikasiPemantau::kirim(
+            [$request->user()->id_lembaga],
+            'Berkas baru dari ' . $lembagaPengunggah,
+            "{$lembagaPengunggah} mengunggah berkas ke folder {$folder->nama_folder}.",
+        );
+
+        if ($terlambat) {
+            NotifikasiPemantau::kirim(
+                [$request->user()->id_lembaga],
+                'Berkas terlambat dari ' . $lembagaPengunggah,
+                "Folder {$folder->nama_folder} dikumpulkan setelah batas pengumpulan.",
+            );
+        }
         NotifikasiKemahasiswaan::kirim(
             $terlambat ? 'Berkas terlambat masuk' : 'Berkas baru masuk',
             "{$pengguna->nama_lembaga} mengirim {$draf->count()} berkas ke folder {$folder->nama_folder}"
-                .($terlambat ? ' setelah batas pengumpulan.' : '.'),
+                . ($terlambat ? ' setelah batas pengumpulan.' : '.'),
             $pengguna->id_lembaga
         );
 
-        return back()->with('sukses', $draf->count().' draf dikirim. Menunggu pemeriksaan.');
+        return back()->with('sukses', $draf->count() . ' draf dikirim. Menunggu pemeriksaan.');
     }
 
     public function hapusDraf(Request $request, DrafBerkas $draf)

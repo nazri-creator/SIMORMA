@@ -13,7 +13,7 @@
         <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 pb-6 pt-6 lg:px-10">
             <div class="flex items-center justify-between">
                 <div class="hidden items-center gap-3 lg:flex">
-                    <span class="grid size-10 place-items-center rounded-xl bg-hijau text-sm font-bold text-white">SM</span>
+                    <img src="{{asset('assets/img/logo.png')}}" class="grid size-10 place-items-center rounded-xl">
                     <span class="font-bold tracking-wide">SIMORMA</span>
                 </div>
                 <a href="{{ route('login') }}" class="ml-auto text-sm font-semibold text-hijau">Lewati</a>

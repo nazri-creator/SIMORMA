@@ -47,9 +47,14 @@
                     <tr class="cursor-pointer hover:bg-mint/40"
                         onclick="window.location='{{ route($role . '.lembaga.show', $l) }}'">
                         <td class="px-4 py-3">
-                            <a href="{{ route($role . '.lembaga.show', $l) }}"
-                                class="font-semibold hover:text-hijau">{{ $l->nama_lembaga }}</a>
-                            <div><x-ui.badge status="selesai">{{ $l->jenis_lembaga }}</x-ui.badge></div>
+                            <div class="flex items-center gap-3">
+                                <x-ui.avatar-lembaga :lembaga="$l" class="size-10 text-xs" />
+                                <div>
+                                    <a href="{{ route($role . '.lembaga.show', $l) }}"
+                                        class="font-semibold hover:text-hijau">{{ $l->nama_lembaga }}</a>
+                                    <div><x-ui.badge status="selesai">{{ $l->jenis_lembaga }}</x-ui.badge></div>
+                                </div>
+                            </div>
                         </td>
                         <td class="px-4 py-3">{{ $l->proker_count }}</td>
                         <td class="px-4 py-3">{{ $l->laporan_count }}</td>

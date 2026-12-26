@@ -50,7 +50,7 @@
                         <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-mint text-hijau"><x-ui.icon nama="target" class="size-5" /></span>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold">{{ $p->judul_proker }}</p>
-                            <p class="truncate text-xs text-redup">{{ $p->lembaga->nama_lembaga }} · {{ $p->tanggal_pelaksanaan->locale('id')->translatedFormat('d M Y') }}</p>
+                            <p class="truncate text-xs text-redup">{{ $p->lembaga->nama_lembaga }} · {{ $p->tanggal_pelaksanaan->locale('id')->translatedFormat('d M Y') }}@if ($p->jenis_proker) · {{ $p->labelJenis() }}@endif</p>
                         </div>
                         <x-ui.badge :status="$p->status">{{ \App\Models\Proker::STATUS[$p->status] }}</x-ui.badge>
                     </div>

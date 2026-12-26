@@ -82,6 +82,7 @@ return [
         'tambahan' => [
             ['notifikasi', 'Notifikasi', 'bell'],
             ['laporan', 'Laporan', 'chart'],
+            ['folder', 'Folder DPM', 'folder'],
         ],
     ],
 ];

@@ -12,7 +12,7 @@
         $posisi = array_search($proker->status === 'macet' ? 'berjalan' : $proker->status, $urut);
     @endphp
 
-    <x-ui.page-header :judul="$proker->judul_proker" :sub="'Program kerja · '.$proker->tanggal_pelaksanaan->locale('id')->translatedFormat('d F Y')">
+    <x-ui.page-header :judul="$proker->judul_proker" :sub="'Program kerja'.($proker->jenis_proker ? ' '.strtolower($proker->labelJenis()) : '').' · '.$proker->tanggal_pelaksanaan->locale('id')->translatedFormat('d F Y')"
         <x-ui.badge :status="$proker->status">{{ \App\Models\Proker::STATUS[$proker->status] }}</x-ui.badge>
         <x-ui.tombol jenis="garis" :href="route($prefix.'.proker.index')">Kembali</x-ui.tombol>
         <x-ui.tombol :href="route($prefix.'.proker.edit', $proker)">Edit Proker</x-ui.tombol>
@@ -23,6 +23,7 @@
             <x-ui.hero-card judul="Progres pelaksanaan" :status="\App\Models\Proker::STATUS[$proker->status]"
                 :baris="array_values(array_filter([
                     ['calendar', $proker->tanggal_pelaksanaan->locale('id')->translatedFormat('d M Y')],
+                    $proker->jenis_proker ? ['clock', 'Proker '.strtolower($proker->labelJenis())] : null,
                     $proker->jumlah_peserta ? ['users', $proker->jumlah_peserta.' peserta'] : null,
                     $proker->anggaran !== null ? ['chart', 'Rp '.number_format($proker->anggaran, 0, ',', '.')] : null,
                 ]))"

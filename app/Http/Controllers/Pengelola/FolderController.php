@@ -13,6 +13,7 @@ use App\Models\Pengumuman;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Services\NotifikasiKemahasiswaan;
+use App\Services\NotifikasiPemantau;
 
 // Dipakai bersama oleh BEM dan DPM untuk membuat dan melihat folder pengumpulan.
 class FolderController extends Controller
@@ -133,6 +134,7 @@ class FolderController extends Controller
                     'updated_at' => $sekarang,
                 ])->all();
             Notifikasi::insert($baris);
+            NotifikasiPemantau::kirim(collect($idTujuan)->all(), $pengumuman->judul, $pengumuman->isi, $pengumuman->id_pengumuman);
 
             return $folder;
         });

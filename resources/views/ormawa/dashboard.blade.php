@@ -20,12 +20,12 @@
                     :naik="$s['naik']" />
             @endforeach
             @foreach ($insight as $i)
-                <x-ui.insight :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']" :warna="$i['warna']" />
+                <x-ui.insight :href="url('ormawa/berkas')" :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']" :warna="$i['warna']" />
             @endforeach
         </div>
 
         @if ($sorotan)
-            <x-ui.hero-card class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']"
+            <x-ui.hero-card :href="url('ormawa/berkas')" class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']"
                 :baris="$sorotan['baris']" :besar="$sorotan['besar']" :kecil="$sorotan['kecil']" :persen="$sorotan['persen']" />
         @else
             <x-ui.card class="col-span-6 flex flex-col items-center justify-center text-center">

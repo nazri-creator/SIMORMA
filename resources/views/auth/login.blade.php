@@ -10,7 +10,7 @@
             <span class="absolute -bottom-32 -left-20 size-80 rounded-full bg-white/5"></span>
 
             <div class="relative flex items-center gap-3">
-                <span class="grid size-11 place-items-center rounded-xl bg-white text-base font-bold text-hijau">SM</span>
+                <img src="{{asset('assets/img/logo2.png')}}" class="grid size-11 place-items-center rounded-xl">
                 <span class="text-lg font-bold tracking-wide">SIMORMA</span>
             </div>
 

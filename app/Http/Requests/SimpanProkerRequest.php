@@ -19,6 +19,7 @@ class SimpanProkerRequest extends FormRequest
         return [
             'judul_proker' => ['required', 'string', 'max:150'],
             'deskripsi' => ['nullable', 'string', 'max:2000'],
+            'jenis_proker' => ['nullable', Rule::in(array_keys(Proker::JENIS))],
             'tanggal_pelaksanaan' => ['required', 'date'],
             'anggaran' => ['nullable', 'numeric', 'min:0', 'max:9999999999999'],
             'penanggung_jawab' => ['required', 'string', 'max:100'],
@@ -55,6 +56,7 @@ class SimpanProkerRequest extends FormRequest
             'jumlah_peserta.integer' => 'Jumlah peserta harus berupa angka bulat.',
             'status.required' => 'Pilih status.',
             'status.in' => 'Status tidak valid.',
+            'jenis_proker.in' => 'Jenis proker tidak valid.',
         ];
     }
 }

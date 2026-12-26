@@ -15,13 +15,17 @@ class NotifikasiController extends Controller
 
         $notifikasi = Notifikasi::where('id_pengguna', $id)
             ->with('pengumuman')
-            ->when($request->tab === 'pengingat', fn ($q) => $q->whereHas('pengumuman',
-                fn ($p) => $p->whereIn('jenis_pengumuman', ['pengingat', 'teguran_proker'])))
-            ->when($request->tab === 'hasil', fn ($q) => $q->whereNull('id_pengumuman'))
+            ->when($request->tab === 'pengingat', fn($q) => $q->whereHas(
+                'pengumuman',
+                fn($p) => $p->whereIn('jenis_pengumuman', ['pengingat', 'teguran_proker'])
+            ))
+            ->when($request->tab === 'hasil', fn($q) => $q->whereNull('id_pengumuman'))
             ->orderByDesc('created_at')->orderByDesc('id_notifikasi')
             ->paginate(15)
             ->withQueryString();
-
+        // Yang tampil di halaman ini dianggap sudah dibaca. Label "Baru" masih terlihat sekali.
+        Notifikasi::whereKey($notifikasi->getCollection()->where('sudah_dibaca', false)->modelKeys())
+            ->update(['sudah_dibaca' => true]);
         return view('ormawa.notifikasi.index', [
             'notifikasi' => $notifikasi,
             'belumDibaca' => Notifikasi::where('id_pengguna', $id)->where('sudah_dibaca', false)->count(),

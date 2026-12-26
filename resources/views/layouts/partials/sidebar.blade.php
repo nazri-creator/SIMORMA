@@ -1,6 +1,6 @@
 <aside class="sticky top-0 flex h-screen w-64 shrink-0 flex-col border-r border-garis bg-white px-4 py-6">
     <a href="{{ url($role) }}" class="mb-8 flex items-center gap-3 px-2">
-        <span class="grid size-9 place-items-center rounded-xl bg-hijau text-sm font-bold text-white">SM</span>
+        <img src="{{asset('assets/img/logo.png')}}" class="grid size-9 place-items-center rounded-xl">
         <span class="text-base font-bold tracking-wide">SIMORMA</span>
     </a>
 
@@ -33,8 +33,7 @@
 
     <div class="mt-4 border-t border-garis pt-4">
         <div class="flex items-center gap-3 px-2">
-            <span
-                class="grid size-10 shrink-0 place-items-center rounded-full bg-hijau text-sm font-bold text-white">{{ $inisial }}</span>
+            <x-ui.avatar :pengguna="$pengguna" class="size-10 text-sm" />
             <div class="min-w-0">
                 <p class="truncate text-sm font-semibold">{{ $pengguna->nama_pengguna }}</p>
                 <p class="truncate text-xs text-redup">{{ $pengguna->nama_lembaga }}</p>

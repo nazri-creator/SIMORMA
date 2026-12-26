@@ -17,6 +17,7 @@ class Proker extends Model
         'id_lembaga',
         'judul_proker',
         'deskripsi',
+        'jenis_proker',
         'tanggal_pelaksanaan',
         'anggaran',
         'penanggung_jawab',
@@ -43,6 +44,11 @@ class Proker extends Model
         return $this->hasMany(Catatan::class, 'id_proker', 'id_proker');
     }
     const STATUS = ['draft' => 'Draft', 'menunggu' => 'Menunggu', 'berjalan' => 'Berjalan', 'macet' => 'Macet', 'selesai' => 'Selesai'];
+    const JENIS = ['mingguan' => 'Mingguan', 'bulanan' => 'Bulanan', 'tahunan' => 'Tahunan'];
+    public function labelJenis(): ?string
+{
+    return self::JENIS[$this->jenis_proker] ?? null;
+}
 
     // jenis => [label, keterangan, minimal diterima, wajib]
     const SLOT_BUKTI = [

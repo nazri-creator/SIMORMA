@@ -8,7 +8,7 @@
         <span class="absolute -bottom-28 -right-24 size-72 rounded-full bg-white/5 lg:size-[28rem]"></span>
 
         <div class="relative flex flex-1 flex-col items-center justify-center px-8 text-center">
-            <span class="grid size-24 place-items-center rounded-3xl bg-white text-4xl font-bold text-hijau lg:size-28 lg:text-5xl">SM</span>
+            <img src="{{asset('assets/img/logo2.png')}}" class="grid size-24 place-items-center rounded-3xl">
             <h1 class="mt-6 text-3xl font-bold tracking-wide lg:text-4xl">SIMORMA</h1>
             <p class="mt-2 max-w-60 text-sm text-white/70 lg:max-w-sm lg:text-base">Sistem Monitoring Program Kerja dan Berkas Ormawa</p>
         </div>
