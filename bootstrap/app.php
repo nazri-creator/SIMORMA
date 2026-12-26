@@ -12,7 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\App\Http\Middleware\TampilanHandphone::class]);
+        $middleware->web(append: [
+            \App\Http\Middleware\TampilanHandphone::class,
+            \App\Http\Middleware\HeaderKeamanan::class,
+            \App\Http\Middleware\BatasiUnggah::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

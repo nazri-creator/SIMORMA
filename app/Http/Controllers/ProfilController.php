@@ -8,6 +8,7 @@ use App\Models\Pengguna;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 
 class ProfilController extends Controller
 {
@@ -24,6 +25,12 @@ class ProfilController extends Controller
     {
         $request->user()->update(['password_hash' => Hash::make($request->validated('sandi_baru'))]);
         LogAktivitas::catat('ubah', 'akun', $request->user()->id_pengguna, 'Mengganti kata sandi sendiri');
+
+        // Keluarkan perangkat lain; sesi yang sedang dipakai tetap hidup.
+        DB::table('sessions')
+            ->where('user_id', $request->user()->id_pengguna)
+            ->where('id', '!=', $request->session()->getId())
+            ->delete();
 
         return back()->with('sukses', 'Kata sandi berhasil diubah.');
     }

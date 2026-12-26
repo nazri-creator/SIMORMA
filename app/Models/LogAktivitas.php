@@ -10,7 +10,7 @@ class LogAktivitas extends Model
 {
     protected $table = 'log_aktivitas';
     protected $primaryKey = 'id_log';
-    protected $fillable = ['id_pengguna', 'aksi', 'objek', 'id_objek', 'keterangan', 'waktu'];
+    protected $fillable = ['id_pengguna', 'aksi', 'objek', 'id_objek', 'keterangan', 'ip_address', 'waktu'];
 
     protected function casts(): array
     {
@@ -48,6 +48,9 @@ class LogAktivitas extends Model
             'objek' => $objek,
             'id_objek' => $idObjek,
             'keterangan' => $keterangan,
+            'keterangan' => $keterangan,
+            'ip_address' => request()->ip(),
+            'waktu' => now(),
             'waktu' => now(),
         ]);
     }

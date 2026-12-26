@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Arr;
 use App\Models\LogAktivitas;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -86,6 +87,8 @@ class UserController extends Controller
 
         $pengguna->update(['password_hash' => Hash::make($data['sandi'])]);
         LogAktivitas::catat('reset', 'akun', $pengguna->id_pengguna, "Mereset kata sandi {$pengguna->nama_pengguna}");
+                // Akun yang sandinya direset dikeluarkan dari semua perangkat.
+        DB::table('sessions')->where('user_id', $pengguna->id_pengguna)->delete();  
 
         return redirect()->route('admin.user.index')
             ->with('sukses', "Kata sandi {$pengguna->nama_pengguna} berhasil diganti.");

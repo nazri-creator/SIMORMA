@@ -194,6 +194,15 @@ class BerkasController extends Controller
     {
         $pengguna = $request->user();
 
+        // Batasi draf supaya penyimpanan tidak membengkak: maksimal 10 draf per lembaga per folder.
+        $batasDraf = 10;
+        $sudahAda = DrafBerkas::where('id_folder', $folder->id_folder)
+            ->where('id_lembaga', $pengguna->id_lembaga)->count();
+
+        if ($sudahAda + count($request->file('berkas')) > $batasDraf) {
+            return back()->with('galat', "Draf di folder ini maksimal {$batasDraf} berkas (sudah ada {$sudahAda}). Kirim atau hapus draf dulu.");
+        }
+
         foreach ($request->file('berkas') as $file) {
             $ukuran = $file->getSize();
             $path = NamaBerkas::simpanDraf($file, $folder);
