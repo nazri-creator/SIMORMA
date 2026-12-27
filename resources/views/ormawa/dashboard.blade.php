@@ -3,6 +3,10 @@
 @section('title', 'Dashboard')
 
 @section('content')
+    @php
+        $warnaStatus = array_map(fn($w) => ['#22c55e' => '#f5b301', '#f5b301' => '#cfe3db'][$w] ?? $w, $status_proker['warna']);
+        $warnaBatang = array_map(fn($i) => $i === now()->month - 1 ? '#1f5a4f' : '#cfe3db', array_keys($bulan));
+    @endphp
     {{-- Susunan desktop: grid 12 kolom. Responsif menyusul: tiap blok jadi satu kolom di layar kecil. --}}
     <div class="grid grid-cols-12 gap-4">
 
@@ -20,13 +24,15 @@
                     :naik="$s['naik']" />
             @endforeach
             @foreach ($insight as $i)
-                <x-ui.insight :href="url('ormawa/berkas')" :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']" :warna="$i['warna']" />
+                <x-ui.insight :href="url('ormawa/berkas')" :label="$i['label']" :nilai="$i['nilai']" :catatan="$i['catatan']"
+                    :warna="$i['warna']" />
             @endforeach
         </div>
 
         @if ($sorotan)
-            <x-ui.hero-card :href="url('ormawa/berkas')" class="col-span-6" :judul="$sorotan['judul']" :status="$sorotan['status']"
-                :baris="$sorotan['baris']" :besar="$sorotan['besar']" :kecil="$sorotan['kecil']" :persen="$sorotan['persen']" />
+            <x-ui.hero-card :href="url('ormawa/berkas')" class="col-span-6" :judul="$sorotan['judul']"
+                :status="$sorotan['status']" :baris="$sorotan['baris']" :besar="$sorotan['besar']" :kecil="$sorotan['kecil']"
+                :persen="$sorotan['persen']" />
         @else
             <x-ui.card class="col-span-6 flex flex-col items-center justify-center text-center">
                 <span class="grid size-12 place-items-center rounded-full bg-mint text-hijau"><x-ui.icon nama="check"

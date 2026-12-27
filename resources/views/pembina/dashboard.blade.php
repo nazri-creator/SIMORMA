@@ -21,7 +21,8 @@
                 <x-ui.stat-card :label="$s['label']" :ikon="$ikon[$i]" :nilai="$s['nilai']" />
             @endforeach
         </div>
-
+        
+        @include('pembina._grafik')
         <x-ui.card class="col-span-7">
             <div class="mb-3 flex items-center justify-between">
                 <h2 class="text-base font-semibold">{{ $semua ? 'Semua Lembaga' : 'Lembaga Binaan' }}</h2>

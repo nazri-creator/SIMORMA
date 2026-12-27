@@ -3,7 +3,13 @@
 @section('title', 'Beranda')
 
 @section('content')
-    @php $total = array_sum($status_proker['data']); @endphp
+    @php
+        $total = array_sum($status_proker['data']);
+        // Selesai hijau tua, Berjalan kuning, Menunggu mint
+        $warnaStatus = array_map(fn ($w) => ['#22c55e' => '#f5b301', '#f5b301' => '#cfe3db'][$w] ?? $w, $status_proker['warna']);
+        // Bulan berjalan hijau tua, lainnya mint
+        $warnaBatang = array_map(fn ($i) => $i === now()->month - 1 ? '#1f5a4f' : '#cfe3db', array_keys($bulan));
+    @endphp
 
     <div class="space-y-4 pt-4">
         <x-ui.card class="space-y-3">
@@ -47,7 +53,7 @@
                     <ul class="min-w-0 flex-1 space-y-2 text-sm">
                         @foreach ($status_proker['label'] as $i => $nama)
                             <li class="flex items-center gap-2">
-                                <span class="size-2.5 shrink-0 rounded-full" style="background: {{ $status_proker['warna'][$i] }}"></span>
+                                <span class="size-2.5 shrink-0 rounded-full" style="background: {{ $warnaStatus[$i] }}"></span>
                                 <span class="min-w-0 flex-1 truncate">{{ $nama }}</span>
                                 <span class="font-semibold">{{ round($status_proker['data'][$i] / $total * 100) }}%</span>
                             </li>
@@ -89,7 +95,7 @@
             data: {
                 labels: @json($bulan),
                 datasets: [
-                    { type: 'bar', label: 'Jumlah proker', data: @json($proker_per_bulan), backgroundColor: '#cfe3db', borderRadius: 4, yAxisID: 'y' },
+                    { type: 'bar', label: 'Jumlah proker', data: @json($proker_per_bulan), backgroundColor: @json($warnaBatang), borderRadius: 4, yAxisID: 'y' },
                     { type: 'line', label: 'Progres (%)', data: @json($progres), borderColor: '#22c55e', backgroundColor: '#22c55e', tension: 0.4, pointRadius: 0, yAxisID: 'y1' },
                 ],
             },
@@ -111,7 +117,7 @@
                 type: 'doughnut',
                 data: {
                     labels: @json($status_proker['label']),
-                    datasets: [{ data: @json($status_proker['data']), backgroundColor: @json($status_proker['warna']), borderWidth: 0 }],
+                    datasets: [{ data: @json($status_proker['data']), backgroundColor: @json($warnaStatus), borderWidth: 0 }],
                 },
                 options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { display: false } } },
             });

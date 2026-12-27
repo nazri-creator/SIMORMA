@@ -61,10 +61,6 @@
                                 <a href="{{ route('admin.user.edit', $p) }}"
                                     class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Edit</a>
 
-                                <a href="{{ route('admin.user.edit', $p) }}#reset"
-                                    class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-hijau hover:bg-mint">Reset
-                                    sandi</a>
-
                                 @unless ($p->is(auth()->user()))
                                     <form method="POST" action="{{ route('admin.user.status', $p) }}">
                                         @csrf @method('PATCH')
