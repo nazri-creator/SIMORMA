@@ -40,6 +40,6 @@ class ProfilController extends Controller
         // Tidak boleh dan tidak ada sama-sama 404, supaya ID akun tidak bisa ditebak.
         abort_unless(Gate::allows('lihat', $pengguna), 404);
 
-        return view('profil-lihat', ['akun' => $pengguna->load('lembaga')]);
+        return view('lihat-profil', ['akun' => $pengguna->load('lembaga')]);
     }
 }

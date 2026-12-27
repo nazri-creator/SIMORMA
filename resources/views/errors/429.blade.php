@@ -2,4 +2,4 @@
 
 @section('title', 'Terlalu banyak permintaan')
 @section('code', '429')
-@section('message', 'Terlalu banyak unggahan. Tunggu sebentar lalu coba lagi.')
+@section('message', 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.')
