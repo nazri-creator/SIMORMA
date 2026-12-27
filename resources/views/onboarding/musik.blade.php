@@ -1,0 +1,1 @@
+<audio id="lagu" src="{{ asset('assets/audio/onboarding.mp3') }}" loop preload="auto"></audio>

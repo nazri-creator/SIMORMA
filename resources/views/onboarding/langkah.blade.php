@@ -21,25 +21,25 @@
 
             <div class="flex flex-1 flex-col items-center justify-center text-center lg:flex-row lg:gap-20 lg:text-left">
                 <div class="lg:flex lg:flex-1 lg:justify-center lg:py-10">
-                    <div class="lg:scale-125">
+                    <div class="lg:scale-125 data-geser">
                         @include('onboarding.ilustrasi.' . $isi['ilustrasi'])
                     </div>
                 </div>
 
                 <div class="flex flex-col items-center lg:flex-1 lg:items-start">
-                    <div class="mt-10 flex items-center gap-1.5 lg:mt-0" role="img"
+                    <div class="mt-10 flex items-center data-titik gap-1.5 lg:mt-0" role="img"
                         aria-label="Langkah {{ $nomor }} dari {{ $total }}">
                         @for ($i = 1; $i <= $total; $i++)
                             <span @class([
-                                'h-1.5 rounded-full',
+                                'h-1.5 rounded-full transition-all duration-500',
                                 'w-6 bg-hijau' => $i === $nomor,
                                 'w-1.5 bg-mint-tua' => $i !== $nomor,
                             ])></span>
                         @endfor
                     </div>
 
-                    <h1 class="mt-6 text-2xl font-bold lg:text-4xl">{{ $isi['judul'] }}</h1>
-                    <p class="mt-3 max-w-72 text-sm leading-relaxed text-redup lg:max-w-md lg:text-base">
+                    <h1 class="mt-6 text-2xl font-bold lg:text-4xl data-geser">{{ $isi['judul'] }}</h1>
+                    <p class="mt-3 max-w-72 text-sm leading-relaxed data-geser text-redup lg:max-w-md lg:text-base">
                         {{ $isi['deskripsi'] }}</p>
 
                     <div class="mt-8 hidden lg:block">
@@ -48,7 +48,8 @@
                 </div>
             </div>
 
-            <x-ui.tombol :href="$tujuan" class="w-full lg:hidden">{{ $label }}</x-ui.tombol>
+            <x-ui.tombol :href="$tujuan" class="w-full lg:hidden data-lanjut">{{ $label }}</x-ui.tombol>
         </div>
     </x-ui.bingkai>
+    @include('onboarding.musik')
 @endsection

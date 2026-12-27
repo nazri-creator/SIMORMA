@@ -57,6 +57,7 @@
             <p class="mt-1 text-xs text-redup">Tidak ada pendaftaran mandiri. Hubungi admin jika ada kendala login.</p>
         </div>
     </div>
+    @include('layouts.partials.wajib-pasang')
 @endsection
 
 @push('scripts')

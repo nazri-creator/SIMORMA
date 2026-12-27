@@ -8,6 +8,8 @@
     <title>@yield('title', 'Beranda') · SIMORMA</title>
     @include('layouts.partials.fonts')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/assets/img/logo.png">
 </head>
 
 <body>
@@ -22,6 +24,7 @@
         <x-ui.alert />
         @yield('content')
         @if (request()->is($role . '/profil'))
+            @include('layouts.partials.pasang')
             <form method="POST" action="{{ route('logout') }}" class="mt-4">
                 @csrf
                 <x-ui.tombol type="submit" jenis="bahaya" ikon="logout" class="w-full py-4">Keluar</x-ui.tombol>
@@ -32,6 +35,11 @@
     @include('layouts.partials.nav')
 
     @stack('scripts')
+
+    <script>
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+    </script>
+    @include('layouts.partials.wajib-pasang')
 </body>
 
 </html>
