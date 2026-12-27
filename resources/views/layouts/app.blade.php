@@ -15,6 +15,9 @@
         $pengguna = auth()->user();
         $role = $pengguna->peran;
         $menu = config("menu.$role");
+        if ($role === 'pembina' && \App\Http\Controllers\Pengelola\FolderController::bolehBuat($pengguna)) {
+            $menu['tambahan'][] = ['folder', 'Folder DPM', 'folder'];
+        }
         $inisial = $pengguna->inisial;
         $tautan = fn(array $m) => [
             'url' => $m[0] === 'beranda' ? url($role) : url("$role/$m[0]"),

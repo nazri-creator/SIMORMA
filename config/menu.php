@@ -26,6 +26,7 @@ return [
             ['pengingat', 'Pengingat', 'bell'],
             ['laporan', 'Laporan', 'chart'],
             ['notifikasi', 'Notifikasi', 'bell'],
+            ['pantau/proker', 'Pantau Proker', 'target'],
         ],
     ],
     'dpm' => [
@@ -41,6 +42,7 @@ return [
             ['pengingat', 'Pengingat', 'bell'],
             ['laporan', 'Laporan', 'chart'],
             ['notifikasi', 'Notifikasi', 'bell'],
+            ['pantau/proker', 'Pantau Proker', 'target'],
         ],
     ],
     'pembina' => [
