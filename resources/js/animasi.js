@@ -69,6 +69,7 @@ if (lagu) {
         sibuk = true;
 
         const res = await fetch(url);
+        if (!res.ok) throw new Error('gagal memuat');
         const baru = new DOMParser().parseFromString(await res.text(), 'text/html');
         const titik = document.querySelector('[data-titik]');
         const titikBaru = baru.querySelector('[data-titik]');
@@ -104,6 +105,7 @@ if (lagu) {
         lagu.dataset.meredup = '1';
 
         const res = await fetch(url);
+        if (!res.ok) throw new Error('gagal memuat');
         const baru = new DOMParser().parseFromString(await res.text(), 'text/html');
 
         // Ganti isi layar, pemutar lagu dibiarkan.
@@ -132,7 +134,7 @@ if (lagu) {
         const keluar = e.target.closest('a[href$="/login"]');
         if (keluar) {
             e.preventDefault();
-            keLogin(keluar.href);
+            keLogin(keluar.href).catch(() => { location.href = keluar.href; });
             return;
         }
         putar();
@@ -140,7 +142,7 @@ if (lagu) {
         if (!tautan) return;
         e.preventDefault();
         history.pushState(null, '', tautan.href);
-        ganti(tautan.href);
+        ganti(tautan.href).catch(() => { sibuk = false; location.href = tautan.href; });
     });
     addEventListener('popstate', () => location.reload());
 }
