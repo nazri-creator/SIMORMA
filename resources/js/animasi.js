@@ -99,7 +99,42 @@ if (lagu) {
         document.title = baru.title;
         sibuk = false;
     };
+    const keLogin = async (url) => {
+        if (lagu.dataset.meredup) return;
+        lagu.dataset.meredup = '1';
+
+        const res = await fetch(url);
+        const baru = new DOMParser().parseFromString(await res.text(), 'text/html');
+
+        // Ganti isi layar, pemutar lagu dibiarkan.
+        [...document.body.children].forEach((el) => el !== lagu && el.remove());
+        document.body.append(...baru.body.children);
+
+        // Script di halaman login (tombol lihat sandi) perlu dijalankan ulang.
+        document.body.querySelectorAll('script:not([src]):not([type])').forEach((s) => {
+            const salinan = document.createElement('script');
+            salinan.textContent = s.textContent;
+            s.replaceWith(salinan);
+        });
+        history.pushState(null, '', url);
+        document.title = baru.title;
+
+        const awal = lagu.volume, mulai = performance.now();
+        const redup = () => {
+            const sisa = Math.max(0, 1 - (performance.now() - mulai) / 2500);
+            lagu.volume = awal * sisa * sisa;
+            if (sisa > 0 && !lagu.paused) requestAnimationFrame(redup);
+            else lagu.pause();
+        };
+        redup();
+    };
     document.addEventListener('click', (e) => {
+        const keluar = e.target.closest('a[href$="/login"]');
+        if (keluar) {
+            e.preventDefault();
+            keLogin(keluar.href);
+            return;
+        }
         putar();
         const tautan = e.target.closest('a[href*="/onboarding/"]');
         if (!tautan) return;
@@ -109,3 +144,27 @@ if (lagu) {
     });
     addEventListener('popstate', () => location.reload());
 }
+
+// Loading saat form dikirim, sekaligus cegah kirim dua kali
+document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (e.defaultPrevented || form.method !== 'post') return;
+    if (form.dataset.terkirim) return e.preventDefault();
+
+    form.dataset.terkirim = '1';
+    e.submitter?.classList.add('memuat');
+});
+
+// Pulihkan kalau pengguna kembali lewat tombol Back
+addEventListener('pageshow', () => {
+    document.querySelectorAll('form[data-terkirim]').forEach((f) => delete f.dataset.terkirim);
+    document.querySelectorAll('.memuat').forEach((t) => t.classList.remove('memuat'));
+});
+
+// Pesan sukses hilang setelah 4 detik; pesan gagal tetap tampil
+document.querySelectorAll('[role="alert"].bg-green-50').forEach((pesan) => {
+    setTimeout(() => {
+        pesan.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-8px)' }], 300)
+            .finished.then(() => pesan.remove());
+    }, 4000);
+});

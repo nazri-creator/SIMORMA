@@ -1,7 +1,81 @@
 @media (max-width: 1023px) and (prefers-reduced-motion: no-preference) {
     @view-transition { navigation: auto; }
-    ::view-transition-old(root) { animation: keluar 0.2s ease both; }
-    ::view-transition-new(root) { animation: masuk 0.3s ease both; }
+
+    header { view-transition-name: kepala; }
+    ::view-transition-group(*) { animation-duration: 0.3s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+    ::view-transition-old(root),
+    ::view-transition-new(root) { animation-duration: 0.18s; }
 }
-@keyframes keluar { to { opacity: 0; transform: scale(0.97); } }
-@keyframes masuk { from { opacity: 0; transform: scale(1.03); } }
+
+.menu-kaca {
+    bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    background: rgb(255 255 255 / 0.6);
+    border: 1px solid rgb(255 255 255 / 0.7);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+    view-transition-name: menu;
+}
+.menu-pil { view-transition-name: menu-pil; }
+.menu-label { overflow: hidden; white-space: nowrap; animation: morph 0.35s ease both; }
+@keyframes morph { from { max-width: 0; opacity: 0; filter: blur(6px); } to { max-width: 8rem; opacity: 1; filter: blur(0); } }
+::view-transition-group(menu-pil) {
+    animation-duration: 0.4s;
+    animation-timing-function: cubic-bezier(.3, 1.3, .5, 1);
+}
+::view-transition-old(menu),
+::view-transition-new(menu) { animation-duration: 0.15s; }
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Penanda halaman di tengah */
+    [data-titik] > span {
+        transition: width 0.45s cubic-bezier(.2, 0, 0, 1), background-color 0.45s;
+    }
+
+    /* Bagian gambar muncul bergantian, lalu melayang */
+    [data-geser] > div > * {
+        --jeda: 0s;
+        animation:
+            muncul 0.6s cubic-bezier(.34, 1.56, .64, 1) var(--jeda) both,
+            melayang 3.5s ease-in-out calc(0.8s + var(--jeda)) infinite;
+    }
+    [data-geser] > div > :nth-child(2) { --jeda: 0.08s; }
+    [data-geser] > div > :nth-child(3) { --jeda: 0.16s; }
+    [data-geser] > div > :nth-child(4) { --jeda: 0.24s; }
+    [data-geser] > div > :nth-child(5) { --jeda: 0.32s; }
+    [data-geser] > div > :nth-child(6) { --jeda: 0.4s; }
+    [data-geser] > div > :nth-child(7) { --jeda: 0.48s; }
+
+    /* Batang grafik tumbuh dari bawah */
+    [data-geser] .items-end > * {
+        transform-origin: bottom;
+        animation: tumbuh 0.7s cubic-bezier(.2, 0, 0, 1) 0.4s both;
+    }
+    [data-geser] .items-end > :nth-child(2) { animation-delay: 0.5s; }
+    [data-geser] .items-end > :nth-child(3) { animation-delay: 0.6s; }
+    [data-geser] .items-end > :nth-child(4) { animation-delay: 0.7s; }
+}
+
+@keyframes muncul { from { opacity: 0; scale: 0.4; } }
+@keyframes melayang { 50% { translate: 0 -7px; } }
+@keyframes tumbuh { from { scale: 1 0; } }
+
+/* Efek tekan */
+button, a.rounded-xl, a:has(> .rounded-kartu) { transition: scale 0.12s; }
+button:active, a.rounded-xl:active, a:has(> .rounded-kartu):active { scale: 0.97; }
+
+/* Loading di tombol */
+.memuat { opacity: 0.7; pointer-events: none; }
+.memuat::after {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: putar 0.7s linear infinite;
+}
+@keyframes putar { to { rotate: 360deg; } }

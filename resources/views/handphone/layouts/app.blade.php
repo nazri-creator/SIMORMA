@@ -11,7 +11,9 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/assets/img/logo.png">
 </head>
-
+<script type="speculationrules">
+    {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*/notifikasi*"}}, {"not": {"href_matches": "/*/unduh*"}}]}, "eagerness": "moderate"}]}
+</script>
 <body>
     @php
         $pengguna = auth()->user();
