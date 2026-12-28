@@ -13,7 +13,7 @@
         <div class="mx-auto flex w-full max-w-5xl flex-1 flex-col px-6 pb-6 pt-6 lg:px-10">
             <div class="flex items-center justify-between">
                 <div class="hidden items-center gap-3 lg:flex">
-                    <img src="{{asset('assets/img/logo.png')}}" class="grid size-10 place-items-center rounded-xl">
+                    <img src="{{ asset('assets/img/logo.png') }}" class="grid size-10 place-items-center rounded-xl">
                     <span class="font-bold tracking-wide">SIMORMA</span>
                 </div>
                 <a href="{{ route('login') }}" class="ml-auto text-sm font-semibold text-hijau">Lewati</a>
@@ -43,7 +43,7 @@
                         {{ $isi['deskripsi'] }}</p>
 
                     <div class="mt-8 hidden lg:block">
-                        <x-ui.tombol :href="$tujuan" class="px-10">{{ $label }}</x-ui.tombol>
+                        <x-ui.tombol :href="$tujuan" class="px-10" data-lanjut>{{ $label }}</x-ui.tombol>
                     </div>
                 </div>
             </div>
