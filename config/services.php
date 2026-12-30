@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'vapid' => [
+        'subject' => env('VAPID_SUBJECT'),
+        'publik' => env('VAPID_PUBLIC_KEY'),
+        'privat' => env('VAPID_PRIVATE_KEY'),
+    ],
+
 ];

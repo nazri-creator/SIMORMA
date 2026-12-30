@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -26,6 +27,8 @@ class AppServiceProvider extends ServiceProvider
             $view->with('prefix', $peran);
             // Awalan route berkas: ormawa memakai ormawa.berkas, BEM dan DPM memakai bem.saya / dpm.saya.
             $view->with('berkas', $peran === 'ormawa' ? 'ormawa.berkas' : $peran . '.saya');
+            \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class,
+             fn () => \App\Models\PushLangganan::where('endpoint_hash', session('push_hash'))->delete());
         });
     }
 }

@@ -191,3 +191,5 @@ foreach (['ormawa', 'bem', 'dpm', 'pembina', 'admin', 'kemahasiswaan'] as $role)
             Route::get('/{halaman}', PlaceholderController::class)->defaults('role', $role)->name('halaman');
         });
 }
+
+Route::post('push', [\App\Http\Controllers\PushController::class, 'simpan'])->middleware('auth')->name('push.simpan');

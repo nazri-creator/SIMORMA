@@ -14,6 +14,7 @@
 <script type="speculationrules">
     {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/*/notifikasi*"}}, {"not": {"href_matches": "/*/unduh*"}}]}, "eagerness": "moderate"}]}
 </script>
+
 <body>
     @php
         $pengguna = auth()->user();
@@ -27,6 +28,9 @@
         @yield('content')
         @if (request()->is($role . '/profil'))
             @include('layouts.partials.pasang')
+        @endif
+        @include('layouts.partials.push')
+        @if (request()->is($role . '/profil'))
             <form method="POST" action="{{ route('logout') }}" class="mt-4">
                 @csrf
                 <x-ui.tombol type="submit" jenis="bahaya" ikon="logout" class="w-full py-4">Keluar</x-ui.tombol>
