@@ -106,7 +106,7 @@
             data: {
                 labels: @json($bulan),
                 datasets: [
-                    { type: 'bar', label: 'Jumlah proker', data: @json($proker_per_bulan), backgroundColor: '#cfe3db', borderRadius: 6, yAxisID: 'y' },
+                    { type: 'bar', label: 'Jumlah proker', data: @json($proker_per_bulan), backgroundColor: @json($warnaBatang), borderRadius: 6, yAxisID: 'y' },
                     { type: 'line', label: 'Progres (%)', data: @json($progres), borderColor: '#22c55e', tension: 0.4, pointRadius: 0, yAxisID: 'y1' },
                 ],
             },
@@ -127,7 +127,7 @@
                 type: 'doughnut',
                 data: {
                     labels: @json($status_proker['label']),
-                    datasets: [{ data: @json($status_proker['data']), backgroundColor: @json($status_proker['warna']), borderWidth: 0 }],
+                    datasets: [{ data: @json($status_proker['data']), backgroundColor: @json($warnaStatus), borderWidth: 0 }],
                 },
                 options: { cutout: '68%', maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } },
             });
