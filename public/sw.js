@@ -19,6 +19,7 @@ self.addEventListener('push', (e) => {
     e.waitUntil(self.registration.showNotification(d.judul || 'SIMORMA', {
         body: d.isi || '',
         icon: '/assets/img/logo.png',
+        vibrate: [200, 100, 200],
         data: { url: d.url || '/' },
     }));
 });
@@ -27,10 +28,3 @@ self.addEventListener('notificationclick', (e) => {
     e.notification.close();
     e.waitUntil(self.clients.openWindow(e.notification.data.url));
 });
-
-e.waitUntil(self.registration.showNotification(d.judul || 'SIMORMA', {
-    body: d.isi || '',
-    icon: '/assets/img/logo.png',
-    vibrate: [200, 100, 200],
-    data: { url: d.url || '/' },
-}));

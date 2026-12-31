@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Models\PushLangganan;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
-
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,8 +29,13 @@ class AppServiceProvider extends ServiceProvider
             $view->with('prefix', $peran);
             // Awalan route berkas: ormawa memakai ormawa.berkas, BEM dan DPM memakai bem.saya / dpm.saya.
             $view->with('berkas', $peran === 'ormawa' ? 'ormawa.berkas' : $peran . '.saya');
-            \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Logout::class,
-             fn () => \App\Models\PushLangganan::where('endpoint_hash', session('push_hash'))->delete());
+        });
+
+        // Perangkat yang logout tidak lagi menerima push akun tersebut.
+        Event::listen(Logout::class, function () {
+            if ($hash = session('push_hash')) {
+                PushLangganan::where('endpoint_hash', $hash)->delete();
+            }
         });
     }
 }
