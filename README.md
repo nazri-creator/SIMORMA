@@ -206,7 +206,7 @@ Sebelum dipakai di server sungguhan: set `APP_ENV=production` dan `APP_DEBUG=fal
 ## Tim
 
 - Backend dan database: nazri-creator
-- Frontend: Sir-S27, RikyTzy
+- Frontend: Sir-S27
 - Laporan dan diagram: anggota kelompok lainnya
 
-Dosen pengampu: Uyu Wachyu Ruhiyat, M.Kom.
+Dosen pengampu: Indri Fitrianasari, S.KOM
